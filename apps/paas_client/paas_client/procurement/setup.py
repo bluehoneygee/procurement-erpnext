@@ -3,10 +3,35 @@ import json
 import frappe
 
 
-PARENT_WORKSPACE = "PAAS Client"
+PARENT_WORKSPACE = "Home"
+
+STANDARD_WORKSPACES_TO_HIDE = [
+    "Accounting",
+    "Payables",
+    "Receivables",
+    "Financial Reports",
+    "Buying",
+    "Selling",
+    "Assets",
+    "Stock",
+    "Manufacturing",
+    "Quality",
+    "Projects",
+    "Support",
+    "Users",
+    "Website",
+    "CRM",
+    "Tools",
+    "ERPNext Settings",
+    "Integrations",
+    "ERPNext Integrations",
+    "Welcome Workspace",
+    "Build",
+    "PAAS Client",
+]
 
 PARENT_WORKSPACE_CONTENT = [
-    {"id": "paas_parent_header", "type": "header", "data": {"text": '<span class="h4"><b>PAAS Client</b></span>', "col": 12}},
+    {"id": "paas_parent_header", "type": "header", "data": {"text": '<span class="h4"><b>Home</b></span>', "col": 12}},
     {"id": "paas_sc_procurement", "type": "shortcut", "data": {"shortcut_name": "Procurement", "col": 3}},
     {"id": "paas_sc_warehouse", "type": "shortcut", "data": {"shortcut_name": "Warehouse", "col": 3}},
     {"id": "paas_sc_vessel_ops", "type": "shortcut", "data": {"shortcut_name": "Vessel Operations", "col": 3}},
@@ -89,8 +114,8 @@ DASHBOARD_CHARTS = {
 }
 
 CHILD_WORKSPACES = {
-    "PAAS Procurement": {
-        "sequence_id": 1,
+    "Procurement": {
+        "sequence_id": 3,
         "icon": "buying",
         "number_cards": ["PAAS Requirement Lists", "PAAS Price Comparisons", "PAAS Purchase Orders", "PAAS Purchase Invoices"],
         "charts": ["PAAS Requirement List Status", "PAAS Purchase Order Status"],
@@ -123,8 +148,8 @@ CHILD_WORKSPACES = {
             {"type": "Page", "label": "Batch Approval", "link_to": "paas-batch-approval", "color": "Gray"},
         ],
     },
-    "PAAS Warehouse": {
-        "sequence_id": 2,
+    "Warehouse Operations": {
+        "sequence_id": 4,
         "icon": "stock",
         "number_cards": ["PAAS Purchase Receipts", "PAAS Delivery Notes", "PAAS Warehouses", "PAAS Requirement Lists"],
         "charts": ["PAAS Receive Item Status", "PAAS Delivery Item Status"],
@@ -147,8 +172,8 @@ CHILD_WORKSPACES = {
             {"type": "DocType", "label": "Warehouse", "link_to": "Warehouse", "color": "Blue"},
         ],
     },
-    "PAAS Vessel Operations": {
-        "sequence_id": 3,
+    "Vessel Operations": {
+        "sequence_id": 5,
         "icon": "organization",
         "number_cards": ["PAAS Vessels", "PAAS Vessel Equipment", "PAAS Hour Meter Batches", "PAAS Requirement Lists"],
         "charts": ["PAAS Vessel Types", "PAAS Requirement List Status"],
@@ -171,8 +196,8 @@ CHILD_WORKSPACES = {
             {"type": "DocType", "label": "Hour Meter Batch", "link_to": "PAAS Hour Meter Batch", "color": "Green"},
         ],
     },
-    "PAAS Reports": {
-        "sequence_id": 5,
+    "Reports": {
+        "sequence_id": 7,
         "icon": "chart",
         "number_cards": ["PAAS Requirement Lists", "PAAS Purchase Orders", "PAAS Purchase Receipts", "PAAS Purchase Invoices"],
         "charts": ["PAAS Requirement List Status", "PAAS Purchase Order Status"],
@@ -200,8 +225,8 @@ CHILD_WORKSPACES = {
             {"type": "Report", "label": "PAAS Warehouse Mutation Report", "link_to": "PAAS Warehouse Mutation Report", "color": "Orange"},
         ],
     },
-    "PAAS Finance": {
-        "sequence_id": 4,
+    "Finance": {
+        "sequence_id": 6,
         "icon": "accounting",
         "number_cards": [
             "PAAS Purchase Invoices",
@@ -245,19 +270,24 @@ CHILD_WORKSPACES = {
 OBSOLETE_WORKSPACES = [
     "PAAS Procurement Home",
     "PAAS Procurement Dashboard",
+    "PAAS Procurement",
     "PAAS Requirement List Menu",
     "PAAS Price Comparison Menu",
     "PAAS Purchase Order Menu",
     "PAAS Invoice Handoff Menu",
     "PAAS Warehouse Home",
     "PAAS Warehouse Dashboard",
+    "PAAS Warehouse",
     "PAAS Receive Item Menu",
     "PAAS Delivery Item Menu",
     "PAAS Vessel Home",
     "PAAS Vessel Dashboard",
+    "PAAS Vessel Operations",
     "PAAS Vessel Master Menu",
     "PAAS Reports Home",
     "PAAS Reports Dashboard",
+    "PAAS Finance",
+    "PAAS Reports",
 ]
 
 
@@ -278,6 +308,7 @@ def after_migrate():
     sync_purchase_order_workflow()
     sync_dashboard_assets()
     sync_workspace_links()
+    sync_workspace_visibility()
 
 
 def sync_workflow_masters():
@@ -413,7 +444,7 @@ def sync_workspace_links():
 
     parent = frappe.get_doc("Workspace", PARENT_WORKSPACE)
     parent.parent_page = ""
-    parent.sequence_id = 25
+    parent.sequence_id = 1
     parent.content = json.dumps(
         _build_workspace_content(
             PARENT_WORKSPACE_CONTENT,
@@ -439,11 +470,11 @@ def sync_workspace_links():
     _set_workspace_shortcuts(
         parent,
         [
-            {"type": "URL", "label": "Procurement", "url": "/app/paas-procurement", "color": "Blue"},
-            {"type": "URL", "label": "Warehouse", "url": "/app/paas-warehouse", "color": "Green"},
-            {"type": "URL", "label": "Vessel Operations", "url": "/app/paas-vessel-operations", "color": "Cyan"},
-            {"type": "URL", "label": "Finance", "url": "/app/paas-finance", "color": "Purple"},
-            {"type": "URL", "label": "Reports", "url": "/app/paas-reports", "color": "Orange"},
+            {"type": "URL", "label": "Procurement", "url": "/app/procurement", "color": "Blue"},
+            {"type": "URL", "label": "Warehouse", "url": "/app/warehouse-operations", "color": "Green"},
+            {"type": "URL", "label": "Vessel Operations", "url": "/app/vessel-operations", "color": "Cyan"},
+            {"type": "URL", "label": "Finance", "url": "/app/finance", "color": "Purple"},
+            {"type": "URL", "label": "Reports", "url": "/app/reports", "color": "Orange"},
         ],
     )
     parent.save(ignore_permissions=True)
@@ -458,12 +489,24 @@ def sync_workspace_links():
     frappe.clear_cache()
 
 
+def sync_workspace_visibility():
+    for workspace_name in STANDARD_WORKSPACES_TO_HIDE:
+        if frappe.db.exists("Workspace", workspace_name):
+            frappe.db.set_value("Workspace", workspace_name, "is_hidden", 1)
+
+    for workspace_name in [PARENT_WORKSPACE, *CHILD_WORKSPACES]:
+        if frappe.db.exists("Workspace", workspace_name):
+            frappe.db.set_value("Workspace", workspace_name, "is_hidden", 0)
+
+    frappe.clear_cache()
+
+
 def _upsert_workspace(title, config):
     workspace = frappe.get_doc("Workspace", title) if frappe.db.exists("Workspace", title) else frappe.new_doc("Workspace")
-    workspace.label = title
-    workspace.title = title
+    workspace.label = config.get("label", title)
+    workspace.title = config.get("label", title)
     workspace.module = "PAAS Client"
-    workspace.parent_page = PARENT_WORKSPACE
+    workspace.parent_page = ""
     workspace.public = 1
     workspace.is_hidden = 0
     workspace.sequence_id = config["sequence_id"]
