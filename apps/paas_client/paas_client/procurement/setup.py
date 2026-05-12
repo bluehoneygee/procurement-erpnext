@@ -17,10 +17,59 @@ PARENT_WORKSPACE_CONTENT = [
     {"id": "paas_parent_reports", "type": "card", "data": {"card_name": "Reports", "col": 3}},
 ]
 
+NUMBER_CARDS = {
+    "PAAS Requirement Lists": {"document_type": "PAAS Requirement List", "label": "Requirement Lists"},
+    "PAAS Price Comparisons": {"document_type": "PAAS Price Comparison", "label": "Price Comparisons"},
+    "PAAS Purchase Orders": {"document_type": "Purchase Order", "label": "Purchase Orders"},
+    "PAAS Purchase Receipts": {"document_type": "Purchase Receipt", "label": "Receive Items"},
+    "PAAS Delivery Notes": {"document_type": "Delivery Note", "label": "Delivery Items"},
+    "PAAS Purchase Invoices": {"document_type": "Purchase Invoice", "label": "Purchase Invoices"},
+    "PAAS Invoice Handoffs": {"document_type": "PAAS Invoice Handoff", "label": "Invoice Handoffs"},
+    "PAAS Vessels": {"document_type": "PAAS Vessel", "label": "Vessels"},
+    "PAAS Vessel Equipment": {"document_type": "PAAS Vessel Equipment", "label": "Vessel Equipment"},
+    "PAAS Hour Meter Batches": {"document_type": "PAAS Hour Meter Batch", "label": "Hour Meter Batches"},
+    "PAAS Warehouses": {"document_type": "Warehouse", "label": "Warehouses"},
+}
+
+DASHBOARD_CHARTS = {
+    "PAAS Requirement List Status": {
+        "document_type": "PAAS Requirement List",
+        "group_by_based_on": "docstatus",
+        "label": "Requirement List Status",
+    },
+    "PAAS Purchase Order Status": {
+        "document_type": "Purchase Order",
+        "group_by_based_on": "status",
+        "label": "Purchase Order Status",
+    },
+    "PAAS Receive Item Status": {
+        "document_type": "Purchase Receipt",
+        "group_by_based_on": "status",
+        "label": "Receive Item Status",
+    },
+    "PAAS Delivery Item Status": {
+        "document_type": "Delivery Note",
+        "group_by_based_on": "status",
+        "label": "Delivery Item Status",
+    },
+    "PAAS Invoice Status": {
+        "document_type": "Purchase Invoice",
+        "group_by_based_on": "status",
+        "label": "Invoice Status",
+    },
+    "PAAS Vessel Types": {
+        "document_type": "PAAS Vessel",
+        "group_by_based_on": "vessel_type",
+        "label": "Vessel Types",
+    },
+}
+
 CHILD_WORKSPACES = {
     "PAAS Procurement": {
         "sequence_id": 1,
         "icon": "buying",
+        "number_cards": ["PAAS Requirement Lists", "PAAS Price Comparisons", "PAAS Purchase Orders", "PAAS Purchase Invoices"],
+        "charts": ["PAAS Requirement List Status", "PAAS Purchase Order Status"],
         "content": [
             {"id": "paas_proc_header", "type": "header", "data": {"text": '<span class="h4"><b>Procurement</b></span>', "col": 12}},
             {"id": "paas_proc_rl", "type": "shortcut", "data": {"shortcut_name": "Requirement List", "col": 3}},
@@ -53,6 +102,8 @@ CHILD_WORKSPACES = {
     "PAAS Warehouse": {
         "sequence_id": 2,
         "icon": "stock",
+        "number_cards": ["PAAS Purchase Receipts", "PAAS Delivery Notes", "PAAS Warehouses", "PAAS Requirement Lists"],
+        "charts": ["PAAS Receive Item Status", "PAAS Delivery Item Status"],
         "content": [
             {"id": "paas_wh_header", "type": "header", "data": {"text": '<span class="h4"><b>Warehouse</b></span>', "col": 12}},
             {"id": "paas_wh_pr", "type": "shortcut", "data": {"shortcut_name": "Purchase Receipt / Receive Item", "col": 3}},
@@ -75,6 +126,8 @@ CHILD_WORKSPACES = {
     "PAAS Vessel Operations": {
         "sequence_id": 3,
         "icon": "organization",
+        "number_cards": ["PAAS Vessels", "PAAS Vessel Equipment", "PAAS Hour Meter Batches", "PAAS Requirement Lists"],
+        "charts": ["PAAS Vessel Types", "PAAS Requirement List Status"],
         "content": [
             {"id": "paas_vessel_header", "type": "header", "data": {"text": '<span class="h4"><b>Vessel Operations</b></span>', "col": 12}},
             {"id": "paas_vessel_vessel", "type": "shortcut", "data": {"shortcut_name": "Vessel", "col": 3}},
@@ -97,6 +150,8 @@ CHILD_WORKSPACES = {
     "PAAS Reports": {
         "sequence_id": 4,
         "icon": "chart",
+        "number_cards": ["PAAS Requirement Lists", "PAAS Purchase Orders", "PAAS Purchase Receipts", "PAAS Purchase Invoices"],
+        "charts": ["PAAS Requirement List Status", "PAAS Purchase Order Status"],
         "content": [
             {"id": "paas_reports_header", "type": "header", "data": {"text": '<span class="h4"><b>Reports</b></span>', "col": 12}},
             {"id": "paas_reports_card_proc", "type": "card", "data": {"card_name": "Procurement Reports", "col": 6}},
@@ -157,6 +212,7 @@ def after_migrate():
     sync_workflow_masters()
     sync_requirement_list_workflow()
     sync_purchase_order_workflow()
+    sync_dashboard_assets()
     sync_workspace_links()
 
 
@@ -237,6 +293,56 @@ def _upsert_workflow(workflow_name, document_type, states, transitions):
         doc.save(ignore_permissions=True)
 
 
+def sync_dashboard_assets():
+    for name, config in NUMBER_CARDS.items():
+        _upsert_number_card(name, config)
+
+    for name, config in DASHBOARD_CHARTS.items():
+        _upsert_dashboard_chart(name, config)
+
+
+def _upsert_number_card(name, config):
+    doc = frappe.get_doc("Number Card", name) if frappe.db.exists("Number Card", name) else frappe.new_doc("Number Card")
+    doc.name = name
+    doc.flags.name_set = True
+    doc.label = config["label"]
+    doc.type = "Document Type"
+    doc.document_type = config["document_type"]
+    doc.function = "Count"
+    doc.is_public = 1
+    doc.module = "PAAS Client"
+    doc.filters_json = config.get("filters_json", "[]")
+    doc.show_full_number = 1
+
+    if doc.is_new():
+        doc.insert(ignore_permissions=True)
+    else:
+        doc.save(ignore_permissions=True)
+
+
+def _upsert_dashboard_chart(name, config):
+    doc = frappe.get_doc("Dashboard Chart", name) if frappe.db.exists("Dashboard Chart", name) else frappe.new_doc("Dashboard Chart")
+    doc.name = name
+    doc.flags.name_set = True
+    doc.chart_name = name
+    doc.module = "PAAS Client"
+    doc.chart_type = "Group By"
+    doc.document_type = config["document_type"]
+    doc.group_by_type = "Count"
+    doc.group_by_based_on = config["group_by_based_on"]
+    doc.number_of_groups = 0
+    doc.is_public = 1
+    doc.type = config.get("type", "Donut")
+    doc.filters_json = config.get("filters_json", "[]")
+    doc.dynamic_filters_json = config.get("dynamic_filters_json", "[]")
+    doc.custom_options = config.get("custom_options", '{"height": 280}')
+
+    if doc.is_new():
+        doc.insert(ignore_permissions=True)
+    else:
+        doc.save(ignore_permissions=True)
+
+
 def sync_workspace_links():
     if not frappe.db.exists("Workspace", PARENT_WORKSPACE):
         return
@@ -244,7 +350,18 @@ def sync_workspace_links():
     parent = frappe.get_doc("Workspace", PARENT_WORKSPACE)
     parent.parent_page = ""
     parent.sequence_id = 25
-    parent.content = json.dumps(PARENT_WORKSPACE_CONTENT)
+    parent.content = json.dumps(
+        _build_workspace_content(
+            PARENT_WORKSPACE_CONTENT,
+            ["PAAS Requirement Lists", "PAAS Purchase Orders", "PAAS Vessels", "PAAS Purchase Invoices"],
+            ["PAAS Requirement List Status"],
+        )
+    )
+    _set_workspace_number_cards(
+        parent,
+        ["PAAS Requirement Lists", "PAAS Purchase Orders", "PAAS Vessels", "PAAS Purchase Invoices"],
+    )
+    _set_workspace_charts(parent, ["PAAS Requirement List Status"])
     _set_workspace_links(
         parent,
         [
@@ -285,7 +402,15 @@ def _upsert_workspace(title, config):
     workspace.is_hidden = 0
     workspace.sequence_id = config["sequence_id"]
     workspace.icon = config.get("icon", "")
-    workspace.content = json.dumps(config["content"])
+    workspace.content = json.dumps(
+        _build_workspace_content(
+            config["content"],
+            config.get("number_cards", []),
+            config.get("charts", []),
+        )
+    )
+    _set_workspace_number_cards(workspace, config.get("number_cards", []))
+    _set_workspace_charts(workspace, config.get("charts", []))
     _set_workspace_links(workspace, config["links"])
     _set_workspace_shortcuts(workspace, config.get("shortcuts", []))
 
@@ -293,6 +418,59 @@ def _upsert_workspace(title, config):
         workspace.insert(ignore_permissions=True)
     else:
         workspace.save(ignore_permissions=True)
+
+
+def _build_workspace_content(content, number_cards, charts):
+    dashboard_content = []
+
+    for index, card_name in enumerate(number_cards):
+        card_label = NUMBER_CARDS.get(card_name, {}).get("label", card_name)
+        dashboard_content.append(
+            {
+                "id": f"paas_nc_{index}_{frappe.scrub(card_name)}",
+                "type": "number_card",
+                "data": {"number_card_name": card_label, "col": 3},
+            }
+        )
+
+    for index, chart_name in enumerate(charts):
+        chart_label = DASHBOARD_CHARTS.get(chart_name, {}).get("label", chart_name)
+        dashboard_content.append(
+            {
+                "id": f"paas_chart_{index}_{frappe.scrub(chart_name)}",
+                "type": "chart",
+                "data": {"chart_name": chart_label, "col": 6 if len(charts) > 1 else 12},
+            }
+        )
+
+    if dashboard_content:
+        dashboard_content.append({"id": "paas_dashboard_spacer", "type": "spacer", "data": {"col": 12}})
+
+    return dashboard_content + content
+
+
+def _set_workspace_number_cards(workspace, number_cards):
+    workspace.set("number_cards", [])
+    for card_name in number_cards:
+        workspace.append(
+            "number_cards",
+            {
+                "number_card_name": card_name,
+                "label": NUMBER_CARDS.get(card_name, {}).get("label", card_name),
+            },
+        )
+
+
+def _set_workspace_charts(workspace, charts):
+    workspace.set("charts", [])
+    for chart_name in charts:
+        workspace.append(
+            "charts",
+            {
+                "chart_name": chart_name,
+                "label": DASHBOARD_CHARTS.get(chart_name, {}).get("label", chart_name),
+            },
+        )
 
 
 def _set_workspace_links(workspace, links):
