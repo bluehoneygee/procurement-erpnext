@@ -1,0 +1,8 @@
+{
+  "doctype": "Page",
+  "name": "paas-batch-approval",
+  "page_name": "paas-batch-approval",
+  "module": "PAAS Client",
+  "title": "PAAS Batch Approval",
+  "standard": "Yes"
+}

@@ -49,3 +49,16 @@ def _store_reason(doc, action, reason):
 
     note = f"{action}: {reason}"
     doc.db_set(fieldname, note, update_modified=False)
+
+
+@frappe.whitelist()
+def get_pending_approvals():
+    rows = frappe.db.get_all(
+        "Workflow Action",
+        filters={"status": "Open"},
+        fields=["name", "reference_doctype", "reference_name", "workflow_state", "user", "creation"],
+        order_by="creation desc",
+        limit=100,
+    )
+    allowed_doctypes = {"PAAS Requirement List", "Purchase Order", "Purchase Invoice", "PAAS Invoice Handoff"}
+    return [row for row in rows if row.reference_doctype in allowed_doctypes]

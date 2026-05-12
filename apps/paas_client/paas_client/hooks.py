@@ -8,6 +8,11 @@ app_license = "MIT"
 app_include_js = []
 app_include_css = []
 
+doctype_js = {
+    "PAAS Requirement List": "public/js/paas_requirement_list.js",
+    "Purchase Order": "public/js/purchase_order.js",
+}
+
 doc_events = {
     "Purchase Order": {
         "validate": "paas_client.procurement.validators.validate_purchase_order",
@@ -22,3 +27,5 @@ doc_events = {
 }
 
 fixtures = ["Custom Field"]
+
+after_migrate = "paas_client.procurement.setup.after_migrate"

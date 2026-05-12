@@ -18,7 +18,10 @@
   ],
   "permissions": [
     {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1},
-    {"role": "Stock Manager", "read": 1}
+    {"role": "Stock Manager", "read": 1},
+    {"role": "Stock User", "read": 1},
+    {"role": "Purchase User", "read": 1},
+    {"role": "Purchase Manager", "read": 1},
+    {"role": "Desk User", "read": 1}
   ]
 }
-

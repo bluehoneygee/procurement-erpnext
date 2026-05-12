@@ -1,6 +1,6 @@
 {
   "charts": [],
-  "content": "[{\"id\":\"paas_header_ops\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>PAAS Procurement Operations</b></span>\",\"col\":12}},{\"id\":\"paas_sc_rl\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Requirement List\",\"col\":3}},{\"id\":\"paas_sc_pc\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Price Comparison\",\"col\":3}},{\"id\":\"paas_sc_po\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Purchase Order\",\"col\":3}},{\"id\":\"paas_sc_pi\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Purchase Invoice\",\"col\":3}},{\"id\":\"paas_header_cards\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Menu Groups</b></span>\",\"col\":12}},{\"id\":\"paas_card_ops\",\"type\":\"card\",\"data\":{\"card_name\":\"Daily Operations\",\"col\":4}},{\"id\":\"paas_card_stock\",\"type\":\"card\",\"data\":{\"card_name\":\"Warehouse\",\"col\":4}},{\"id\":\"paas_card_reports\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}}]",
+  "content": "[{\"id\":\"paas_header_ops\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>PAAS Procurement Operations</b></span>\",\"col\":12}},{\"id\":\"paas_sc_vessel\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Vessel\",\"col\":3}},{\"id\":\"paas_sc_rl\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Requirement List\",\"col\":3}},{\"id\":\"paas_sc_pc\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Price Comparison\",\"col\":3}},{\"id\":\"paas_sc_po\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Purchase Order\",\"col\":3}},{\"id\":\"paas_sc_batch\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Batch Approval\",\"col\":3}},{\"id\":\"paas_header_cards\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Menu Groups</b></span>\",\"col\":12}},{\"id\":\"paas_card_ops\",\"type\":\"card\",\"data\":{\"card_name\":\"Daily Operations\",\"col\":4}},{\"id\":\"paas_card_stock\",\"type\":\"card\",\"data\":{\"card_name\":\"Warehouse\",\"col\":4}},{\"id\":\"paas_card_reports\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}}]",
   "custom_blocks": [],
   "docstatus": 0,
   "doctype": "Workspace",
@@ -76,6 +76,16 @@
       "link_count": 0,
       "link_to": "PAAS Invoice Handoff",
       "link_type": "DocType",
+      "onboard": 1,
+      "type": "Link"
+    },
+    {
+      "hidden": 0,
+      "is_query_report": 0,
+      "label": "Batch Approval",
+      "link_count": 0,
+      "link_to": "paas-batch-approval",
+      "link_type": "Page",
       "onboard": 1,
       "type": "Link"
     },
@@ -279,6 +289,14 @@
       "color": "Blue",
       "doc_view": "List",
       "format": "{}",
+      "label": "Vessel",
+      "link_to": "PAAS Vessel",
+      "type": "DocType"
+    },
+    {
+      "color": "Blue",
+      "doc_view": "List",
+      "format": "{}",
       "label": "Requirement List",
       "link_to": "PAAS Requirement List",
       "type": "DocType"
@@ -303,9 +321,9 @@
       "color": "Gray",
       "doc_view": "List",
       "format": "{}",
-      "label": "Purchase Invoice",
-      "link_to": "Purchase Invoice",
-      "type": "DocType"
+      "label": "Batch Approval",
+      "link_to": "paas-batch-approval",
+      "type": "Page"
     }
   ],
   "title": "PAAS Client"

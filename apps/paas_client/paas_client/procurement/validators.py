@@ -7,6 +7,10 @@ def _get_custom_value(doc, fieldname: str):
 
 
 def validate_purchase_order(doc, method=None):
+    workflow_state = _get_custom_value(doc, "workflow_state")
+    if workflow_state in {"Approved", "Rejected"} and not _get_custom_value(doc, "paas_owner_decision_reason"):
+        frappe.throw(_("Owner decision reason is required before approving or rejecting a Purchase Order."))
+
     target_warehouse = _get_custom_value(doc, "paas_target_warehouse")
     if target_warehouse:
         for item in doc.get("items", []):
