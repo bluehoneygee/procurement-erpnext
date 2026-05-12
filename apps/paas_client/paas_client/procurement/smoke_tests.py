@@ -1,0 +1,267 @@
+import frappe
+from frappe.tests.utils import FrappeTestCase
+
+
+def _delete_if_exists(doctype: str, name: str) -> None:
+    if frappe.db.exists(doctype, name):
+        frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
+
+
+def _ensure_company() -> str:
+    company = "PT PAS Test"
+    if not frappe.db.exists("Company", company):
+        doc = frappe.get_doc(
+            {
+                "doctype": "Company",
+                "company_name": company,
+                "abbr": "PAST",
+                "default_currency": "IDR",
+                "country": "Indonesia",
+            }
+        )
+        doc.insert(ignore_permissions=True)
+    return company
+
+
+def _ensure_department(company: str) -> str:
+    department = "Technical Test - PAST"
+    if not frappe.db.exists("Department", department):
+        frappe.get_doc(
+            {
+                "doctype": "Department",
+                "department_name": "Technical Test",
+                "company": company,
+            }
+        ).insert(ignore_permissions=True)
+    return department
+
+
+def _ensure_uom() -> str:
+    if not frappe.db.exists("UOM", "PCS"):
+        frappe.get_doc({"doctype": "UOM", "uom_name": "PCS"}).insert(ignore_permissions=True)
+    return "PCS"
+
+
+def _ensure_item(uom: str) -> str:
+    item = "PAAS-FILTER-OIL-ME"
+    if not frappe.db.exists("Item", item):
+        frappe.get_doc(
+            {
+                "doctype": "Item",
+                "item_code": item,
+                "item_name": "PAAS Oil Filter Main Engine",
+                "item_group": "All Item Groups",
+                "stock_uom": uom,
+                "is_stock_item": 1,
+            }
+        ).insert(ignore_permissions=True)
+    return item
+
+
+def _ensure_supplier() -> str:
+    supplier = "PT Alpha Marine Parts Test"
+    if not frappe.db.exists("Supplier", supplier):
+        frappe.get_doc(
+            {
+                "doctype": "Supplier",
+                "supplier_name": supplier,
+                "supplier_type": "Company",
+            }
+        ).insert(ignore_permissions=True)
+    return supplier
+
+
+def run():
+    company = _ensure_company()
+    department = _ensure_department(company)
+    uom = _ensure_uom()
+    item = _ensure_item(uom)
+    supplier = _ensure_supplier()
+
+    for doctype, name in (
+        ("PAAS Price Comparison", "PC-SMOKE-001"),
+        ("PAAS Requirement List", "RL-SMOKE-001"),
+        ("PAAS Hour Meter Batch", "HMB-SMOKE-001"),
+        ("PAAS Vessel Equipment", "EQ-SMOKE-ME-PORT"),
+        ("PAAS Vessel", "TB-SMOKE-001"),
+    ):
+        _delete_if_exists(doctype, name)
+
+    vessel = frappe.get_doc(
+        {
+            "doctype": "PAAS Vessel",
+            "vessel_code": "TB-SMOKE-001",
+            "vessel_name": "Smoke Tugboat",
+            "company": company,
+            "vessel_type": "Tugboat",
+            "status": "Active",
+        }
+    )
+    vessel.insert(ignore_permissions=True)
+
+    equipment = frappe.get_doc(
+        {
+            "doctype": "PAAS Vessel Equipment",
+            "vessel": vessel.name,
+            "equipment_name": "Main Engine Port",
+            "equipment_type": "Main Engine",
+            "side": "Port",
+            "legacy_side_label": "kiri",
+            "brand": "MITSUBISHI",
+            "model_type": "S6R2-MPTK2",
+            "serial_number": "SMOKE-ME-001",
+            "hour_meter_tracked": 1,
+            "current_hour_meter": 100,
+            "is_active": 1,
+        }
+    )
+    equipment.insert(ignore_permissions=True)
+
+    hour_meter = frappe.get_doc(
+        {
+            "doctype": "PAAS Hour Meter Batch",
+            "vessel": vessel.name,
+            "log_date": "2026-04-15",
+            "log_time": "00:00:00",
+            "note": "Smoke test",
+            "logs": [
+                {
+                    "equipment": equipment.name,
+                    "total_hour": 115,
+                    "running_hour": 15,
+                    "is_override": 0,
+                    "reset_flag": 0,
+                }
+            ],
+        }
+    )
+    hour_meter.insert(ignore_permissions=True)
+    hour_meter.submit()
+
+    updated_hour = frappe.db.get_value("PAAS Vessel Equipment", equipment.name, "current_hour_meter")
+    if updated_hour != 115:
+        frappe.throw(f"Expected equipment current_hour_meter=115, got {updated_hour}")
+
+    requirement = frappe.get_doc(
+        {
+            "doctype": "PAAS Requirement List",
+            "title": "Smoke Maintenance Request",
+            "company": company,
+            "vessel": vessel.name,
+            "department": department,
+            "rl_date": "2026-04-16",
+            "rl_type": "Engine",
+            "purpose": "Maintenance",
+            "source_hour_meter_batch": hour_meter.name,
+            "items": [
+                {
+                    "item_code": item,
+                    "qty": 3,
+                    "uom": uom,
+                    "equipment_type": "Main Engine",
+                    "side": "Both",
+                    "is_engine_part": 1,
+                    "notes": "Smoke item",
+                }
+            ],
+        }
+    )
+    requirement.insert(ignore_permissions=True)
+
+    comparison = frappe.get_doc(
+        {
+            "doctype": "PAAS Price Comparison",
+            "requirement_list": requirement.name,
+            "comparison_date": "2026-04-17",
+            "prepared_by": "Administrator",
+            "offers": [
+                {
+                    "item_code": item,
+                    "supplier": supplier,
+                    "currency": "IDR",
+                    "qty": 3,
+                    "unit_price": 475000,
+                    "tax_amount": 0,
+                    "other_cost": 0,
+                    "effective_total": 1425000,
+                    "lead_time_days": 2,
+                    "is_selected": 1,
+                    "selection_reason": "Smoke selected supplier",
+                }
+            ],
+        }
+    )
+    comparison.insert(ignore_permissions=True)
+
+    return {
+        "company": company,
+        "vessel": vessel.name,
+        "equipment": equipment.name,
+        "hour_meter_batch": hour_meter.name,
+        "requirement_list": requirement.name,
+        "price_comparison": comparison.name,
+        "updated_hour_meter": updated_hour,
+    }
+
+
+def run_negative_checks():
+    company = _ensure_company()
+    department = _ensure_department(company)
+    uom = _ensure_uom()
+    item = _ensure_item(uom)
+
+    errors = {}
+
+    try:
+        frappe.get_doc(
+            {
+                "doctype": "PAAS Vessel",
+                "vessel_code": "BG-SMOKE-INVALID",
+                "vessel_name": "Invalid Barge",
+                "company": company,
+                "vessel_type": "Barge",
+                "status": "Active",
+            }
+        ).insert(ignore_permissions=True)
+    except Exception as exc:
+        errors["barge_requires_size_feet"] = str(exc)
+
+    try:
+        frappe.get_doc(
+            {
+                "doctype": "PAAS Requirement List",
+                "title": "Invalid Engine Item",
+                "company": company,
+                "department": department,
+                "rl_date": "2026-04-16",
+                "rl_type": "Engine",
+                "purpose": "Maintenance",
+                "items": [
+                    {
+                        "item_code": item,
+                        "qty": 1,
+                        "uom": uom,
+                        "equipment_type": "Main Engine",
+                        "side": "None",
+                        "is_engine_part": 1,
+                    }
+                ],
+            }
+        ).insert(ignore_permissions=True)
+    except Exception as exc:
+        errors["engine_part_requires_side"] = str(exc)
+
+    expected = {"barge_requires_size_feet", "engine_part_requires_side"}
+    missing = expected - set(errors)
+    if missing:
+        frappe.throw(f"Missing expected validation errors: {sorted(missing)}")
+
+    return errors
+
+
+class TestPAASProcurementSmoke(FrappeTestCase):
+    def test_smoke_run(self):
+        self.assertIn("price_comparison", run())
+
+    def test_negative_checks(self):
+        self.assertIn("engine_part_requires_side", run_negative_checks())

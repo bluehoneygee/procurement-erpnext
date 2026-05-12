@@ -1,0 +1,26 @@
+{
+  "doctype": "DocType",
+  "name": "PAAS Invoice Handoff",
+  "module": "PAAS Client",
+  "custom": 0,
+  "is_submittable": 1,
+  "autoname": "format:FH-{YYYY}-{#####}",
+  "title_field": "purchase_invoice",
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "fields": [
+    {"fieldname": "purchase_invoice", "label": "Purchase Invoice", "fieldtype": "Link", "options": "Purchase Invoice", "reqd": 1},
+    {"fieldname": "status", "label": "Status", "fieldtype": "Select", "options": "Draft\nReady for Finance\nSent to Finance\nFinance Received\nRejected by Finance\nCancelled", "default": "Draft", "reqd": 1},
+    {"fieldname": "sent_by", "label": "Sent By", "fieldtype": "Link", "options": "User"},
+    {"fieldname": "sent_at", "label": "Sent At", "fieldtype": "Datetime"},
+    {"fieldname": "received_by", "label": "Received By", "fieldtype": "Link", "options": "User"},
+    {"fieldname": "received_at", "label": "Received At", "fieldtype": "Datetime"},
+    {"fieldname": "rejection_reason", "label": "Rejection Reason", "fieldtype": "Small Text", "depends_on": "eval:doc.status=='Rejected by Finance'"},
+    {"fieldname": "notes", "label": "Notes", "fieldtype": "Small Text"}
+  ],
+  "permissions": [
+    {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1, "submit": 1, "cancel": 1},
+    {"role": "Purchase User", "read": 1, "write": 1, "create": 1},
+    {"role": "Accounts User", "read": 1, "write": 1, "submit": 1}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "doctype": "DocType",
+  "name": "PAAS Hour Meter Batch",
+  "module": "PAAS Client",
+  "custom": 0,
+  "is_submittable": 1,
+  "autoname": "format:HMB-{YYYY}-{#####}",
+  "title_field": "vessel",
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "fields": [
+    {"fieldname": "vessel", "label": "Vessel", "fieldtype": "Link", "options": "PAAS Vessel", "reqd": 1},
+    {"fieldname": "log_date", "label": "Log Date", "fieldtype": "Date", "reqd": 1},
+    {"fieldname": "log_time", "label": "Log Time", "fieldtype": "Time", "reqd": 1},
+    {"fieldname": "note", "label": "Note / Location", "fieldtype": "Small Text"},
+    {"fieldname": "logs", "label": "Logs", "fieldtype": "Table", "options": "PAAS Hour Meter Log", "reqd": 1}
+  ],
+  "permissions": [
+    {"role": "System Manager", "read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1},
+    {"role": "Stock User", "read": 1, "write": 1, "create": 1, "submit": 1}
+  ]
+}

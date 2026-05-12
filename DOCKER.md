@@ -51,3 +51,13 @@ This keeps Docker volumes. Do not use `docker compose down -v` unless you want t
 ./scripts/bench.sh --site testing-paas.localhost migrate
 ./scripts/bench.sh --site testing-paas.localhost clear-cache
 ```
+
+## Install PAAS Client App
+
+After ERPNext is running:
+
+```bash
+./scripts/install-paas-app.sh
+```
+
+This mounts `apps/paas_client` into the ERPNext containers, installs the app on the configured site, runs migrations, clears cache, and restarts services.

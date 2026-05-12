@@ -1,0 +1,28 @@
+{
+  "doctype": "DocType",
+  "name": "PAAS Requirement List",
+  "module": "PAAS Client",
+  "custom": 0,
+  "is_submittable": 1,
+  "autoname": "format:RL-{YYYY}-{#####}",
+  "title_field": "title",
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "fields": [
+    {"fieldname": "title", "label": "Title", "fieldtype": "Data", "reqd": 1},
+    {"fieldname": "company", "label": "Company", "fieldtype": "Link", "options": "Company", "reqd": 1},
+    {"fieldname": "vessel", "label": "Vessel", "fieldtype": "Link", "options": "PAAS Vessel"},
+    {"fieldname": "department", "label": "Department", "fieldtype": "Link", "options": "Department", "reqd": 1},
+    {"fieldname": "rl_date", "label": "RL Date", "fieldtype": "Date", "reqd": 1},
+    {"fieldname": "rl_type", "label": "RL Type", "fieldtype": "Select", "options": "Engine\nDeck\nGeneral", "reqd": 1},
+    {"fieldname": "purpose", "label": "Purpose", "fieldtype": "Select", "options": "Maintenance\nDocking\nStock\nGeneral", "reqd": 1},
+    {"fieldname": "source_hour_meter_batch", "label": "Source Hour Meter Batch", "fieldtype": "Link", "options": "PAAS Hour Meter Batch"},
+    {"fieldname": "owner_note", "label": "Owner / Approver Note", "fieldtype": "Small Text", "read_only": 1},
+    {"fieldname": "items", "label": "Items", "fieldtype": "Table", "options": "PAAS Requirement List Item", "reqd": 1}
+  ],
+  "permissions": [
+    {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1, "submit": 1, "cancel": 1},
+    {"role": "Stock User", "read": 1, "write": 1, "create": 1},
+    {"role": "Stock Manager", "read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1}
+  ]
+}

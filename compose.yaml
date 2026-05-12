@@ -7,6 +7,7 @@ services:
       - frappe_network
     restart: unless-stopped
     volumes:
+      - ./apps/paas_client:/home/frappe/frappe-bench/apps/paas_client
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
     environment:
@@ -41,6 +42,7 @@ services:
       REDIS_QUEUE: redis-queue:6379
       SOCKETIO_PORT: "9000"
     volumes:
+      - ./apps/paas_client:/home/frappe/frappe-bench/apps/paas_client
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
 
@@ -78,6 +80,7 @@ services:
         bench new-site ${SITE_NAME:-akres.localhost} --mariadb-user-host-login-scope='%' --admin-password=${ADMIN_PASSWORD:-admin} --db-root-username=root --db-root-password=${DB_ROOT_PASSWORD:-admin} --install-app erpnext --set-default;
         printf "frappe\nerpnext\n" > sites/apps.txt;
     volumes:
+      - ./apps/paas_client:/home/frappe/frappe-bench/apps/paas_client
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
 
@@ -120,6 +123,7 @@ services:
       PROXY_READ_TIMEOUT: 120
       CLIENT_MAX_BODY_SIZE: 50m
     volumes:
+      - ./apps/paas_client:/home/frappe/frappe-bench/apps/paas_client
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
     ports:
@@ -136,6 +140,7 @@ services:
       - --queue
       - long,default,short
     volumes:
+      - ./apps/paas_client:/home/frappe/frappe-bench/apps/paas_client
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
     environment:
@@ -153,6 +158,7 @@ services:
       - --queue
       - short,default
     volumes:
+      - ./apps/paas_client:/home/frappe/frappe-bench/apps/paas_client
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
     environment:
@@ -182,6 +188,7 @@ services:
       - bench
       - schedule
     volumes:
+      - ./apps/paas_client:/home/frappe/frappe-bench/apps/paas_client
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
 
@@ -197,6 +204,7 @@ services:
       FRAPPE_REDIS_CACHE: redis://redis-cache:6379
       FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
     volumes:
+      - ./apps/paas_client:/home/frappe/frappe-bench/apps/paas_client
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
 

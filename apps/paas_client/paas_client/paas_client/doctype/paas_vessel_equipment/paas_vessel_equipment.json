@@ -1,0 +1,28 @@
+{
+  "doctype": "DocType",
+  "name": "PAAS Vessel Equipment",
+  "module": "PAAS Client",
+  "custom": 0,
+  "is_submittable": 0,
+  "autoname": "format:EQ-{#####}",
+  "title_field": "equipment_name",
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "fields": [
+    {"fieldname": "vessel", "label": "Vessel", "fieldtype": "Link", "options": "PAAS Vessel", "reqd": 1},
+    {"fieldname": "equipment_name", "label": "Equipment Name", "fieldtype": "Data", "reqd": 1},
+    {"fieldname": "equipment_type", "label": "Equipment Type", "fieldtype": "Select", "options": "Main Engine\nAuxiliary Engine\nGearbox\nAnchor Engine\nAnchor Gearbox", "reqd": 1},
+    {"fieldname": "side", "label": "Side", "fieldtype": "Select", "options": "Port\nStarboard\nBoth\nNone", "default": "None", "reqd": 1},
+    {"fieldname": "legacy_side_label", "label": "Legacy Side Label", "fieldtype": "Data"},
+    {"fieldname": "brand", "label": "Brand", "fieldtype": "Data"},
+    {"fieldname": "model_type", "label": "Model / Type", "fieldtype": "Data"},
+    {"fieldname": "serial_number", "label": "Serial Number", "fieldtype": "Data"},
+    {"fieldname": "hour_meter_tracked", "label": "Hour Meter Tracked", "fieldtype": "Check", "default": "0"},
+    {"fieldname": "current_hour_meter", "label": "Current Hour Meter", "fieldtype": "Float", "depends_on": "hour_meter_tracked"},
+    {"fieldname": "is_active", "label": "Is Active", "fieldtype": "Check", "default": "1"}
+  ],
+  "permissions": [
+    {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1},
+    {"role": "Stock Manager", "read": 1}
+  ]
+}

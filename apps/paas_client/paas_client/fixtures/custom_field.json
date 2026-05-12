@@ -1,0 +1,276 @@
+[
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order-paas_client_section",
+    "dt": "Purchase Order",
+    "fieldname": "paas_client_section",
+    "label": "PAAS Client",
+    "fieldtype": "Section Break",
+    "insert_after": "set_warehouse"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order-paas_requirement_list",
+    "dt": "Purchase Order",
+    "fieldname": "paas_requirement_list",
+    "label": "PAAS Requirement List",
+    "fieldtype": "Link",
+    "options": "PAAS Requirement List",
+    "insert_after": "paas_client_section"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order-paas_price_comparison",
+    "dt": "Purchase Order",
+    "fieldname": "paas_price_comparison",
+    "label": "PAAS Price Comparison",
+    "fieldtype": "Link",
+    "options": "PAAS Price Comparison",
+    "insert_after": "paas_requirement_list"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order-paas_target_warehouse",
+    "dt": "Purchase Order",
+    "fieldname": "paas_target_warehouse",
+    "label": "Target Warehouse",
+    "fieldtype": "Link",
+    "options": "Warehouse",
+    "insert_after": "paas_price_comparison"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order-paas_vessel",
+    "dt": "Purchase Order",
+    "fieldname": "paas_vessel",
+    "label": "Ship Name / User",
+    "fieldtype": "Link",
+    "options": "PAAS Vessel",
+    "insert_after": "paas_target_warehouse"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order-paas_cost_classification",
+    "dt": "Purchase Order",
+    "fieldname": "paas_cost_classification",
+    "label": "Cost Classification",
+    "fieldtype": "Select",
+    "options": "\nRecurring\nNon Recurring Primary\nNon Recurring Secondary\nDocking",
+    "insert_after": "paas_vessel"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order-paas_owner_decision_reason",
+    "dt": "Purchase Order",
+    "fieldname": "paas_owner_decision_reason",
+    "label": "Owner Decision Reason",
+    "fieldtype": "Small Text",
+    "insert_after": "paas_cost_classification"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order-paas_revision_reason",
+    "dt": "Purchase Order",
+    "fieldname": "paas_revision_reason",
+    "label": "Revision Reason",
+    "fieldtype": "Small Text",
+    "insert_after": "paas_owner_decision_reason"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order-paas_duplicate_override_reason",
+    "dt": "Purchase Order",
+    "fieldname": "paas_duplicate_override_reason",
+    "label": "Duplicate PO Override Reason",
+    "fieldtype": "Small Text",
+    "insert_after": "paas_revision_reason",
+    "description": "Required when creating another open PO for the same vessel and item."
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Invoice-paas_procurement_section",
+    "dt": "Purchase Invoice",
+    "fieldname": "paas_procurement_section",
+    "label": "PAAS Procurement Matching",
+    "fieldtype": "Section Break",
+    "insert_after": "remarks"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Invoice-paas_requirement_list",
+    "dt": "Purchase Invoice",
+    "fieldname": "paas_requirement_list",
+    "label": "PAAS Requirement List",
+    "fieldtype": "Link",
+    "options": "PAAS Requirement List",
+    "insert_after": "paas_procurement_section"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Invoice-paas_vessel",
+    "dt": "Purchase Invoice",
+    "fieldname": "paas_vessel",
+    "label": "Ship Name / User",
+    "fieldtype": "Link",
+    "options": "PAAS Vessel",
+    "insert_after": "paas_requirement_list"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Invoice-paas_procurement_match_status",
+    "dt": "Purchase Invoice",
+    "fieldname": "paas_procurement_match_status",
+    "label": "Procurement Match Status",
+    "fieldtype": "Select",
+    "options": "Pending Match\nMatched\nDisputed",
+    "default": "Pending Match",
+    "insert_after": "paas_vessel"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Invoice-paas_finance_handoff_status",
+    "dt": "Purchase Invoice",
+    "fieldname": "paas_finance_handoff_status",
+    "label": "Finance Handoff Status",
+    "fieldtype": "Select",
+    "options": "Not Ready\nReady for Finance\nSent to Finance\nFinance Received\nRejected by Finance",
+    "default": "Not Ready",
+    "insert_after": "paas_procurement_match_status"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Invoice-paas_matching_notes",
+    "dt": "Purchase Invoice",
+    "fieldname": "paas_matching_notes",
+    "label": "Matching Notes",
+    "fieldtype": "Small Text",
+    "insert_after": "paas_finance_handoff_status"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order Item-paas_side",
+    "dt": "Purchase Order Item",
+    "fieldname": "paas_side",
+    "label": "Side",
+    "fieldtype": "Select",
+    "options": "\nPort\nStarboard\nBoth\nNone",
+    "insert_after": "warehouse"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Material Request-paas_client_section",
+    "dt": "Material Request",
+    "fieldname": "paas_client_section",
+    "label": "PAAS Client",
+    "fieldtype": "Section Break",
+    "insert_after": "schedule_date"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Material Request-paas_requirement_list",
+    "dt": "Material Request",
+    "fieldname": "paas_requirement_list",
+    "label": "PAAS Requirement List",
+    "fieldtype": "Link",
+    "options": "PAAS Requirement List",
+    "insert_after": "paas_client_section"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Material Request-paas_vessel",
+    "dt": "Material Request",
+    "fieldname": "paas_vessel",
+    "label": "Ship Name / User",
+    "fieldtype": "Link",
+    "options": "PAAS Vessel",
+    "insert_after": "paas_requirement_list"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Receipt-paas_client_section",
+    "dt": "Purchase Receipt",
+    "fieldname": "paas_client_section",
+    "label": "PAAS Client",
+    "fieldtype": "Section Break",
+    "insert_after": "set_warehouse"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Receipt-paas_requirement_list",
+    "dt": "Purchase Receipt",
+    "fieldname": "paas_requirement_list",
+    "label": "PAAS Requirement List",
+    "fieldtype": "Link",
+    "options": "PAAS Requirement List",
+    "insert_after": "paas_client_section"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Receipt-paas_vessel",
+    "dt": "Purchase Receipt",
+    "fieldname": "paas_vessel",
+    "label": "Ship Name / User",
+    "fieldtype": "Link",
+    "options": "PAAS Vessel",
+    "insert_after": "paas_requirement_list"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Delivery Note-paas_client_section",
+    "dt": "Delivery Note",
+    "fieldname": "paas_client_section",
+    "label": "PAAS Client",
+    "fieldtype": "Section Break",
+    "insert_after": "set_warehouse"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Delivery Note-paas_source_document_type",
+    "dt": "Delivery Note",
+    "fieldname": "paas_source_document_type",
+    "label": "Source Document Type",
+    "fieldtype": "Select",
+    "options": "\nReceive Item\nRequirement List\nNo Source",
+    "insert_after": "paas_client_section"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Delivery Note-paas_requirement_list",
+    "dt": "Delivery Note",
+    "fieldname": "paas_requirement_list",
+    "label": "PAAS Requirement List",
+    "fieldtype": "Link",
+    "options": "PAAS Requirement List",
+    "insert_after": "paas_source_document_type"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Delivery Note-paas_purchase_receipt",
+    "dt": "Delivery Note",
+    "fieldname": "paas_purchase_receipt",
+    "label": "Receive Item",
+    "fieldtype": "Link",
+    "options": "Purchase Receipt",
+    "insert_after": "paas_requirement_list"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Delivery Note-paas_vessel",
+    "dt": "Delivery Note",
+    "fieldname": "paas_vessel",
+    "label": "Ship Name / User",
+    "fieldtype": "Link",
+    "options": "PAAS Vessel",
+    "insert_after": "paas_purchase_receipt"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Delivery Note-paas_no_source_reason",
+    "dt": "Delivery Note",
+    "fieldname": "paas_no_source_reason",
+    "label": "No Source Reason",
+    "fieldtype": "Small Text",
+    "insert_after": "paas_vessel",
+    "depends_on": "eval:doc.paas_source_document_type=='No Source'"
+  }
+]

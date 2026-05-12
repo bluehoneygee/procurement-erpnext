@@ -1,0 +1,19 @@
+[project]
+name = "paas_client"
+version = "0.0.1"
+description = "PAAS maritime procurement extensions for ERPNext"
+authors = [
+  { name = "PAAS" }
+]
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = []
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=15.0.0"
+erpnext = ">=15.0.0"
+

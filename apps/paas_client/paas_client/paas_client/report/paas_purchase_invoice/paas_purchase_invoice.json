@@ -1,0 +1,18 @@
+{
+  "doctype": "Report",
+  "name": "PAAS Purchase Invoice",
+  "report_name": "PAAS Purchase Invoice",
+  "module": "PAAS Client",
+  "ref_doctype": "Purchase Invoice",
+  "report_type": "Script Report",
+  "is_standard": "Yes",
+  "add_total_row": 1,
+  "disabled": 0,
+  "roles": [
+    {"role": "System Manager"},
+    {"role": "Purchase User"},
+    {"role": "Purchase Manager"},
+    {"role": "Accounts User"},
+    {"role": "Accounts Manager"}
+  ]
+}
