@@ -1,0 +1,3 @@
+from typing import Any
+
+def create_custom_fields(custom_fields: dict[str, list[dict[str, Any]]], *args: Any, **kwargs: Any) -> None: ...

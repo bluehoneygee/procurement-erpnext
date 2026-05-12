@@ -1,0 +1,7 @@
+[environment]
+python-version = "3.11"
+root = []
+extra-paths = ["typings"]
+
+[src]
+include = []
