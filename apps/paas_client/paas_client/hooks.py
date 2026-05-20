@@ -39,6 +39,7 @@ permission_query_conditions = {
     "PAAS Hour Meter Batch": "paas_client.procurement.permissions.hour_meter_batch_query",
     "PAAS Price Comparison": "paas_client.procurement.permissions.price_comparison_query",
     "PAAS Contract Price": "paas_client.procurement.permissions.contract_price_query",
+    "PAAS Approval Matrix": "paas_client.procurement.permissions.approval_matrix_query",
     "PAAS Invoice Handoff": "paas_client.procurement.permissions.invoice_handoff_query",
     "Material Request": "paas_client.procurement.permissions.material_request_query",
     "Purchase Order": "paas_client.procurement.permissions.purchase_order_query",

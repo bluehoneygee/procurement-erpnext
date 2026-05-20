@@ -25,6 +25,10 @@ def contract_price_query(user):
     return company_query_condition_for("PAAS Contract Price", user)
 
 
+def approval_matrix_query(user):
+    return company_query_condition_for("PAAS Approval Matrix", user)
+
+
 def invoice_handoff_query(user):
     return company_query_condition_for("PAAS Invoice Handoff", user)
 

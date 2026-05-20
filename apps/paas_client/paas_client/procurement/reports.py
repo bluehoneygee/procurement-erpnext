@@ -147,6 +147,146 @@ def purchase_invoice(filters=None):
     return columns, data
 
 
+def price_comparison(filters=None):
+    filters = frappe._dict(filters or {})
+    columns = [
+        {"label": "Company", "fieldname": "company", "fieldtype": "Link", "options": "Company", "width": 160},
+        {"label": "Comparison", "fieldname": "price_comparison", "fieldtype": "Link", "options": "PAAS Price Comparison", "width": 150},
+        {"label": "Date", "fieldname": "comparison_date", "fieldtype": "Date", "width": 110},
+        {"label": "RL No", "fieldname": "requirement_list", "fieldtype": "Link", "options": "PAAS Requirement List", "width": 150},
+        {"label": "Material Request", "fieldname": "material_request", "fieldtype": "Link", "options": "Material Request", "width": 150},
+        {"label": "Item Code", "fieldname": "item_code", "fieldtype": "Link", "options": "Item", "width": 140},
+        {"label": "Supplier", "fieldname": "supplier", "fieldtype": "Link", "options": "Supplier", "width": 180},
+        {"label": "Price Source", "fieldname": "price_source", "fieldtype": "Data", "width": 120},
+        {"label": "Currency", "fieldname": "currency", "fieldtype": "Link", "options": "Currency", "width": 90},
+        {"label": "Unit Price", "fieldname": "unit_price", "fieldtype": "Currency", "width": 120},
+        {"label": "Effective Total", "fieldname": "effective_total", "fieldtype": "Currency", "width": 130},
+        {"label": "Selected", "fieldname": "is_selected", "fieldtype": "Check", "width": 80},
+        {"label": "Selection Reason", "fieldname": "selection_reason", "fieldtype": "Data", "width": 220},
+    ]
+    data = frappe.db.sql(
+        """
+        select pc.company, pc.name price_comparison, pc.comparison_date, pc.requirement_list,
+               pc.material_request, offer.item_code, offer.supplier, offer.price_source,
+               offer.currency, offer.unit_price, offer.effective_total, offer.is_selected,
+               offer.selection_reason
+        from `tabPAAS Price Comparison` pc
+        inner join `tabPAAS Vendor Offer` offer on offer.parent = pc.name
+        where pc.docstatus < 2
+          {conditions}
+          {price_source_condition}
+        order by pc.comparison_date desc, pc.name desc
+        """.format(
+            conditions=_conditions("pc", filters, date_field="comparison_date", include_vessel=False),
+            price_source_condition="and offer.price_source = %(price_source)s" if filters.get("price_source") else "",
+        ),
+        _condition_values(filters),
+        as_dict=True,
+    )
+    return columns, data
+
+
+def contract_price(filters=None):
+    filters = frappe._dict(filters or {})
+    columns = [
+        {"label": "Company", "fieldname": "company", "fieldtype": "Link", "options": "Company", "width": 160},
+        {"label": "Contract Price", "fieldname": "contract_price", "fieldtype": "Link", "options": "PAAS Contract Price", "width": 150},
+        {"label": "Supplier", "fieldname": "supplier", "fieldtype": "Link", "options": "Supplier", "width": 180},
+        {"label": "Item Code", "fieldname": "item_code", "fieldtype": "Link", "options": "Item", "width": 140},
+        {"label": "Currency", "fieldname": "currency", "fieldtype": "Link", "options": "Currency", "width": 90},
+        {"label": "Unit Price", "fieldname": "unit_price", "fieldtype": "Currency", "width": 120},
+        {"label": "Effective From", "fieldname": "effective_from", "fieldtype": "Date", "width": 110},
+        {"label": "Effective To", "fieldname": "effective_to", "fieldtype": "Date", "width": 110},
+        {"label": "Active", "fieldname": "is_active", "fieldtype": "Check", "width": 80},
+    ]
+    data = frappe.db.sql(
+        """
+        select cp.company, cp.name contract_price, cp.supplier, cp.item_code, cp.currency,
+               cp.unit_price, cp.effective_from, cp.effective_to, cp.is_active
+        from `tabPAAS Contract Price` cp
+        where cp.docstatus < 2
+          {conditions}
+        order by cp.effective_from desc, cp.name desc
+        """.format(conditions=_conditions("cp", filters, date_field="effective_from", include_vessel=False, include_status=False)),
+        _condition_values(filters),
+        as_dict=True,
+    )
+    return columns, data
+
+
+def manual_vendor_offer(filters=None):
+    filters = frappe._dict(filters or {})
+    filters.price_source = "Manual Price"
+    return price_comparison(filters)
+
+
+def contract_vs_manual_price(filters=None):
+    filters = frappe._dict(filters or {})
+    columns = [
+        {"label": "Company", "fieldname": "company", "fieldtype": "Link", "options": "Company", "width": 160},
+        {"label": "Item Code", "fieldname": "item_code", "fieldtype": "Link", "options": "Item", "width": 140},
+        {"label": "Supplier", "fieldname": "supplier", "fieldtype": "Link", "options": "Supplier", "width": 180},
+        {"label": "Currency", "fieldname": "currency", "fieldtype": "Link", "options": "Currency", "width": 90},
+        {"label": "Latest Contract Price", "fieldname": "contract_price", "fieldtype": "Currency", "width": 150},
+        {"label": "Latest Manual Price", "fieldname": "manual_price", "fieldtype": "Currency", "width": 150},
+        {"label": "Variance", "fieldname": "variance", "fieldtype": "Currency", "width": 120},
+    ]
+    data = frappe.db.sql(
+        """
+        select
+            base.company,
+            base.item_code,
+            base.supplier,
+            base.currency,
+            max(case when base.price_source = 'Contract Price' then base.unit_price end) contract_price,
+            max(case when base.price_source = 'Manual Price' then base.unit_price end) manual_price,
+            (
+                max(case when base.price_source = 'Manual Price' then base.unit_price end)
+                - max(case when base.price_source = 'Contract Price' then base.unit_price end)
+            ) variance
+        from (
+            select pc.company, offer.item_code, offer.supplier, offer.currency, offer.price_source, offer.unit_price
+            from `tabPAAS Price Comparison` pc
+            inner join `tabPAAS Vendor Offer` offer on offer.parent = pc.name
+            where pc.docstatus < 2
+              {conditions}
+        ) base
+        group by base.company, base.item_code, base.supplier, base.currency
+        order by base.company, base.item_code, base.supplier
+        """.format(conditions=_conditions("pc", filters, date_field="comparison_date", include_vessel=False)),
+        _condition_values(filters),
+        as_dict=True,
+    )
+    return columns, data
+
+
+def double_procurement_warning(filters=None):
+    filters = frappe._dict(filters or {})
+    columns = [
+        {"label": "Company", "fieldname": "company", "fieldtype": "Link", "options": "Company", "width": 160},
+        {"label": "PO No", "fieldname": "document_no", "fieldtype": "Link", "options": "Purchase Order", "width": 150},
+        {"label": "Date", "fieldname": "document_date", "fieldtype": "Date", "width": 110},
+        {"label": "Vessel", "fieldname": "vessel", "fieldtype": "Link", "options": "PAAS Vessel", "width": 150},
+        {"label": "Item Code", "fieldname": "item_code", "fieldtype": "Link", "options": "Item", "width": 140},
+        {"label": "Override Reason", "fieldname": "override_reason", "fieldtype": "Data", "width": 260},
+    ]
+    data = frappe.db.sql(
+        """
+        select po.company, po.name document_no, po.transaction_date document_date,
+               po.paas_vessel vessel, poi.item_code, po.paas_duplicate_override_reason override_reason
+        from `tabPurchase Order` po
+        inner join `tabPurchase Order Item` poi on poi.parent = po.name
+        where po.docstatus < 2
+          and coalesce(po.paas_duplicate_override_reason, '') != ''
+          {conditions}
+        order by po.transaction_date desc, po.name desc
+        """.format(conditions=_conditions("po", filters, date_field="transaction_date")),
+        _condition_values(filters),
+        as_dict=True,
+    )
+    return columns, data
+
+
 def warehouse_item_list(filters=None):
     filters = frappe._dict(filters or {})
     columns = [
@@ -280,4 +420,5 @@ def _condition_values(filters):
         "from_date": filters.get("from_date"),
         "to_date": filters.get("to_date"),
         "permitted_companies": tuple(get_user_companies() or [""]),
+        "price_source": filters.get("price_source"),
     }

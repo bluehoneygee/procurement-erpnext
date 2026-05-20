@@ -39,3 +39,33 @@ frappe.ui.form.on("PAAS Requirement List", {
         }
     },
 });
+
+frappe.ui.form.on("PAAS Requirement List Item", {
+    item_code(frm, cdt, cdn) {
+        const row = locals[cdt][cdn];
+        if (!row.item_code) return;
+
+        frappe.call({
+            method: "paas_client.procurement.intelligence.get_item_purchase_history",
+            args: { item_code: row.item_code, company: frm.doc.company },
+            callback(r) {
+                const history = r.message || {};
+                const last = history.last_purchase;
+                if (!last) {
+                    frappe.show_alert({ message: __("No purchase history for {0}", [row.item_code]), indicator: "gray" });
+                    return;
+                }
+
+                frappe.show_alert({
+                    message: __("Last purchase: {0} from {1} at {2} {3}", [
+                        last.purchase_order,
+                        last.supplier,
+                        last.currency,
+                        format_currency(last.unit_price, last.currency),
+                    ]),
+                    indicator: "blue",
+                });
+            },
+        });
+    },
+});

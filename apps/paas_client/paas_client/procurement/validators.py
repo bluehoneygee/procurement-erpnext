@@ -10,6 +10,7 @@ def _get_custom_value(doc, fieldname: str):
 
 def validate_purchase_order(doc, method=None):
     validate_doc_company_access(doc)
+    _set_required_approval_level(doc)
 
     workflow_state = _get_custom_value(doc, "workflow_state")
     if workflow_state in {"Approved", "Rejected"} and not _get_custom_value(doc, "paas_owner_decision_reason"):
@@ -53,6 +54,7 @@ def _validate_duplicate_open_purchase_order(doc):
         return
 
     if _get_custom_value(doc, "paas_duplicate_override_reason"):
+        _validate_duplicate_override_role()
         return
 
     references = ", ".join(f"{row.name}/{row.item_code}" for row in duplicates)
@@ -92,6 +94,42 @@ def validate_purchase_order_revision(doc, method=None):
                 ", ".join(sorted(changed))
             )
         )
+
+
+def _set_required_approval_level(doc):
+    if not doc.meta.has_field("paas_approval_level_required"):
+        return
+
+    company = doc.get("company")
+    amount = doc.get("base_grand_total") or doc.get("grand_total") or 0
+    currency = doc.get("currency")
+
+    matrix = frappe.db.get_all(
+        "PAAS Approval Matrix",
+        filters={
+            "is_active": 1,
+            "document_type": "Purchase Order",
+            "company": ["in", [company, ""]],
+        },
+        fields=["approval_level", "threshold_amount", "currency"],
+        order_by="threshold_amount desc",
+    )
+    for row in matrix:
+        if row.currency and currency and row.currency != currency:
+            continue
+        if amount > (row.threshold_amount or 0):
+            doc.paas_approval_level_required = row.approval_level
+            doc.paas_approval_threshold_amount = row.threshold_amount
+            return
+
+    doc.paas_approval_level_required = "Management Level 1"
+    doc.paas_approval_threshold_amount = 0
+
+
+def _validate_duplicate_override_role():
+    allowed_roles = {"Purchase Manager", "System Manager"}
+    if not allowed_roles.intersection(set(frappe.get_roles())):
+        frappe.throw(_("Only Purchase Manager can override duplicate PO warnings."))
 
 
 def validate_purchase_invoice(doc, method=None):
@@ -136,10 +174,6 @@ def _validate_delivery_note_receive_item_source(doc):
             pluck="item_code",
         )
     )
-
-
-def validate_company_scoped_doc(doc, method=None):
-    validate_doc_company_access(doc)
     delivery_items = {row.get("item_code") for row in doc.get("items", []) if row.get("item_code")}
     missing = sorted(delivery_items - receipt_items)
     if missing:
@@ -149,3 +183,7 @@ def validate_company_scoped_doc(doc, method=None):
                 ", ".join(missing),
             )
         )
+
+
+def validate_company_scoped_doc(doc, method=None):
+    validate_doc_company_access(doc)

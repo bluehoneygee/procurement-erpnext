@@ -17,6 +17,7 @@
     {"fieldname": "effective_from", "label": "Effective From", "fieldtype": "Date", "reqd": 1},
     {"fieldname": "effective_to", "label": "Effective To", "fieldtype": "Date"},
     {"fieldname": "contract_reference", "label": "Contract Reference", "fieldtype": "Data"},
+    {"fieldname": "contract_attachment", "label": "Contract Attachment", "fieldtype": "Attach"},
     {"fieldname": "is_active", "label": "Is Active", "fieldtype": "Check", "default": 1},
     {"fieldname": "notes", "label": "Notes", "fieldtype": "Small Text"}
   ],

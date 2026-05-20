@@ -88,6 +88,27 @@
   },
   {
     "doctype": "Custom Field",
+    "name": "Purchase Order-paas_approval_level_required",
+    "dt": "Purchase Order",
+    "fieldname": "paas_approval_level_required",
+    "label": "PAAS Approval Level Required",
+    "fieldtype": "Select",
+    "options": "\nManagement Level 1\nManagement Level 2\nManagement Level 3",
+    "read_only": 1,
+    "insert_after": "paas_duplicate_override_reason"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order-paas_approval_threshold_amount",
+    "dt": "Purchase Order",
+    "fieldname": "paas_approval_threshold_amount",
+    "label": "PAAS Approval Threshold Amount",
+    "fieldtype": "Currency",
+    "read_only": 1,
+    "insert_after": "paas_approval_level_required"
+  },
+  {
+    "doctype": "Custom Field",
     "name": "Purchase Invoice-paas_procurement_section",
     "dt": "Purchase Invoice",
     "fieldname": "paas_procurement_section",

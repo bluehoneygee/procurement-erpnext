@@ -45,10 +45,15 @@ def get_purchase_order_timeline(purchase_order: str):
                 "status": pc.docstatus,
                 "date": pc.comparison_date,
                 "owner": pc.owner,
-                "summary": ", ".join(offer.supplier for offer in selected) or "No selected vendor",
+                "summary": "; ".join(
+                    f"{offer.supplier} ({offer.price_source}, {offer.currency} {offer.unit_price}, lead {offer.lead_time_days or 0}d)"
+                    for offer in selected
+                )
+                or "No selected vendor",
             }
         )
 
+    events.extend(_linked_material_requests(requirement_list))
     events.extend(_linked_purchase_receipts(po.name))
     events.extend(_linked_delivery_notes(po.name, requirement_list))
     events.extend(_linked_purchase_invoices(po.name))
@@ -81,6 +86,28 @@ def _linked_purchase_receipts(purchase_order):
         where pri.purchase_order = %s and pr.docstatus < 2
         """,
         purchase_order,
+        as_dict=True,
+    )
+
+
+def _linked_material_requests(requirement_list=None):
+    if not requirement_list:
+        return []
+
+    return frappe.db.sql(
+        """
+        select distinct
+            'Purchase Request' as event_type,
+            'Material Request' as document_type,
+            mr.name as document_name,
+            mr.status,
+            mr.transaction_date as date,
+            mr.owner,
+            concat('From RL ', mr.paas_requirement_list) as summary
+        from `tabMaterial Request` mr
+        where mr.paas_requirement_list = %s and mr.docstatus < 2
+        """,
+        requirement_list,
         as_dict=True,
     )
 

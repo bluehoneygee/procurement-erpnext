@@ -47,6 +47,9 @@ class PAASPriceComparison(Document):
             frappe.throw(_("Contract Price is required for offer {0}.").format(row.item_code))
 
         contract = frappe.get_doc("PAAS Contract Price", row.contract_price)
+        row.unit_price = contract.unit_price
+        row.currency = contract.currency
+
         if contract.docstatus == 2 or not contract.is_active:
             frappe.throw(_("Contract Price {0} is not active.").format(contract.name))
 

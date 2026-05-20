@@ -48,6 +48,7 @@ NUMBER_CARDS = {
     "PAAS Requirement Lists": {"document_type": "PAAS Requirement List", "label": "Requirement Lists"},
     "PAAS Price Comparisons": {"document_type": "PAAS Price Comparison", "label": "Price Comparisons"},
     "PAAS Contract Prices": {"document_type": "PAAS Contract Price", "label": "Contract Prices"},
+    "PAAS Approval Matrix": {"document_type": "PAAS Approval Matrix", "label": "Approval Matrix"},
     "PAAS Purchase Orders": {"document_type": "Purchase Order", "label": "Purchase Orders"},
     "PAAS Purchase Receipts": {"document_type": "Purchase Receipt", "label": "Receive Items"},
     "PAAS Delivery Notes": {"document_type": "Delivery Note", "label": "Delivery Items"},
@@ -126,9 +127,10 @@ CHILD_WORKSPACES = {
             {"id": "paas_proc_mr", "type": "shortcut", "data": {"shortcut_name": "Material Request / PR", "col": 3}},
             {"id": "paas_proc_pc", "type": "shortcut", "data": {"shortcut_name": "Price Comparison", "col": 3}},
             {"id": "paas_proc_cp", "type": "shortcut", "data": {"shortcut_name": "Contract Price", "col": 3}},
+            {"id": "paas_proc_matrix", "type": "shortcut", "data": {"shortcut_name": "Approval Matrix", "col": 3}},
             {"id": "paas_proc_po", "type": "shortcut", "data": {"shortcut_name": "Purchase Order", "col": 3}},
             {"id": "paas_proc_batch", "type": "shortcut", "data": {"shortcut_name": "Batch Approval", "col": 3}},
-            {"id": "paas_proc_shortcut_spacer", "type": "spacer", "data": {"col": 6}},
+            {"id": "paas_proc_shortcut_spacer", "type": "spacer", "data": {"col": 3}},
             {"id": "paas_proc_card", "type": "card", "data": {"card_name": "Procurement Documents", "col": 6}},
             {"id": "paas_proc_finance_card", "type": "card", "data": {"card_name": "Finance Handoff", "col": 6}},
         ],
@@ -138,6 +140,7 @@ CHILD_WORKSPACES = {
             {"type": "Link", "label": "Material Request / PR", "link_type": "DocType", "link_to": "Material Request"},
             {"type": "Link", "label": "Price Comparison", "link_type": "DocType", "link_to": "PAAS Price Comparison"},
             {"type": "Link", "label": "Contract Price", "link_type": "DocType", "link_to": "PAAS Contract Price"},
+            {"type": "Link", "label": "Approval Matrix", "link_type": "DocType", "link_to": "PAAS Approval Matrix"},
             {"type": "Link", "label": "Purchase Order", "link_type": "DocType", "link_to": "Purchase Order"},
             {"type": "Link", "label": "Batch Approval", "link_type": "Page", "link_to": "paas-batch-approval"},
             {"type": "Card Break", "label": "Finance Handoff"},
@@ -149,6 +152,7 @@ CHILD_WORKSPACES = {
             {"type": "DocType", "label": "Material Request / PR", "link_to": "Material Request", "color": "Cyan"},
             {"type": "DocType", "label": "Price Comparison", "link_to": "PAAS Price Comparison", "color": "Yellow"},
             {"type": "DocType", "label": "Contract Price", "link_to": "PAAS Contract Price", "color": "Purple"},
+            {"type": "DocType", "label": "Approval Matrix", "link_to": "PAAS Approval Matrix", "color": "Gray"},
             {"type": "DocType", "label": "Purchase Order", "link_to": "Purchase Order", "color": "Green"},
             {"type": "Page", "label": "Batch Approval", "link_to": "paas-batch-approval", "color": "Gray"},
         ],
@@ -219,6 +223,11 @@ CHILD_WORKSPACES = {
             {"type": "Link", "label": "PAAS RI Detailed", "link_type": "Report", "link_to": "PAAS RI Detailed", "is_query_report": 1},
             {"type": "Link", "label": "PAAS DI Detailed", "link_type": "Report", "link_to": "PAAS DI Detailed", "is_query_report": 1},
             {"type": "Link", "label": "PAAS Purchase Invoice", "link_type": "Report", "link_to": "PAAS Purchase Invoice", "is_query_report": 1},
+            {"type": "Link", "label": "PAAS Price Comparison", "link_type": "Report", "link_to": "PAAS Price Comparison", "is_query_report": 1},
+            {"type": "Link", "label": "PAAS Contract Price", "link_type": "Report", "link_to": "PAAS Contract Price", "is_query_report": 1},
+            {"type": "Link", "label": "PAAS Manual Vendor Offer", "link_type": "Report", "link_to": "PAAS Manual Vendor Offer", "is_query_report": 1},
+            {"type": "Link", "label": "PAAS Contract vs Manual Price", "link_type": "Report", "link_to": "PAAS Contract vs Manual Price", "is_query_report": 1},
+            {"type": "Link", "label": "PAAS Double Procurement Warning", "link_type": "Report", "link_to": "PAAS Double Procurement Warning", "is_query_report": 1},
             {"type": "Card Break", "label": "Warehouse Reports"},
             {"type": "Link", "label": "PAAS Warehouse Item List", "link_type": "Report", "link_to": "PAAS Warehouse Item List", "is_query_report": 1},
             {"type": "Link", "label": "PAAS Warehouse Mutation Report", "link_type": "Report", "link_to": "PAAS Warehouse Mutation Report", "is_query_report": 1},
@@ -226,6 +235,8 @@ CHILD_WORKSPACES = {
         "shortcuts": [
             {"type": "Report", "label": "PAAS RL Detailed", "link_to": "PAAS RL Detailed", "color": "Blue"},
             {"type": "Report", "label": "PAAS PO Detailed", "link_to": "PAAS PO Detailed", "color": "Green"},
+            {"type": "Report", "label": "PAAS Price Comparison", "link_to": "PAAS Price Comparison", "color": "Yellow"},
+            {"type": "Report", "label": "PAAS Contract Price", "link_to": "PAAS Contract Price", "color": "Purple"},
             {"type": "Report", "label": "PAAS Warehouse Item List", "link_to": "PAAS Warehouse Item List", "color": "Cyan"},
             {"type": "Report", "label": "PAAS Warehouse Mutation Report", "link_to": "PAAS Warehouse Mutation Report", "color": "Orange"},
         ],
@@ -309,6 +320,7 @@ WORKFLOW_ACTIONS = ["Submit for Approval", "Approve", "Reject", "Revise"]
 
 def after_migrate():
     sync_workflow_masters()
+    sync_default_approval_matrix()
     sync_requirement_list_workflow()
     sync_purchase_order_workflow()
     sync_dashboard_assets()
@@ -329,6 +341,42 @@ def sync_workflow_masters():
             doc = frappe.new_doc("Workflow Action Master")
             doc.workflow_action_name = action
             doc.insert(ignore_permissions=True)
+
+
+def sync_default_approval_matrix():
+    defaults = [
+        {
+            "document_type": "Purchase Order",
+            "currency": "IDR",
+            "threshold_amount": 0,
+            "approval_level": "Management Level 1",
+            "approver_role": "Purchase Manager",
+        },
+        {
+            "document_type": "Purchase Order",
+            "currency": "IDR",
+            "threshold_amount": 2000000,
+            "approval_level": "Management Level 3",
+            "approver_role": "Purchase Manager",
+        },
+    ]
+
+    for row in defaults:
+        if frappe.db.exists(
+            "PAAS Approval Matrix",
+            {
+                "document_type": row["document_type"],
+                "currency": row["currency"],
+                "threshold_amount": row["threshold_amount"],
+                "approval_level": row["approval_level"],
+            },
+        ):
+            continue
+
+        doc = frappe.new_doc("PAAS Approval Matrix")
+        doc.update(row)
+        doc.is_active = 1
+        doc.insert(ignore_permissions=True)
 
 
 def sync_requirement_list_workflow():

@@ -1,0 +1,24 @@
+{
+  "doctype": "DocType",
+  "name": "PAAS Approval Matrix",
+  "module": "PAAS Client",
+  "custom": 0,
+  "autoname": "format:AM-{document_type}-{approval_level}-{#####}",
+  "title_field": "approval_level",
+  "sort_field": "threshold_amount",
+  "sort_order": "ASC",
+  "fields": [
+    {"fieldname": "company", "label": "Company", "fieldtype": "Link", "options": "Company"},
+    {"fieldname": "document_type", "label": "Document Type", "fieldtype": "Select", "options": "Purchase Order\nPAAS Requirement List", "default": "Purchase Order", "reqd": 1},
+    {"fieldname": "department", "label": "Department", "fieldtype": "Link", "options": "Department"},
+    {"fieldname": "currency", "label": "Currency", "fieldtype": "Link", "options": "Currency", "default": "IDR"},
+    {"fieldname": "threshold_amount", "label": "Threshold Amount", "fieldtype": "Currency", "reqd": 1, "default": 0},
+    {"fieldname": "approval_level", "label": "Approval Level", "fieldtype": "Select", "options": "Management Level 1\nManagement Level 2\nManagement Level 3", "reqd": 1},
+    {"fieldname": "approver_role", "label": "Approver Role", "fieldtype": "Link", "options": "Role", "reqd": 1},
+    {"fieldname": "is_active", "label": "Is Active", "fieldtype": "Check", "default": 1}
+  ],
+  "permissions": [
+    {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1},
+    {"role": "Purchase Manager", "read": 1}
+  ]
+}
