@@ -6,19 +6,15 @@ import frappe
 PARENT_WORKSPACE = "Home"
 
 STANDARD_WORKSPACES_TO_HIDE = [
-    "Accounting",
     "Payables",
     "Receivables",
     "Financial Reports",
-    "Buying",
     "Selling",
     "Assets",
-    "Stock",
     "Manufacturing",
     "Quality",
     "Projects",
     "Support",
-    "Users",
     "Website",
     "CRM",
     "Tools",
@@ -29,6 +25,95 @@ STANDARD_WORKSPACES_TO_HIDE = [
     "Build",
     "PAAS Client",
 ]
+
+STANDARD_WORKSPACES_TO_SHOW = [
+    "Accounting",
+    "Buying",
+    "Stock",
+    "Users",
+]
+
+STANDARD_WORKSPACE_VISIBLE_LINKS = {
+    "Accounting": {
+        "Company",
+        "Chart of Accounts",
+        "Accounts Settings",
+        "Fiscal Year",
+        "Currency",
+    },
+    "Buying": {
+        "Supplier",
+        "Supplier Group",
+        "Contact",
+        "Address",
+    },
+    "Stock": {
+        "Item",
+        "Item Group",
+        "Warehouse",
+        "Unit of Measure (UOM)",
+        "Brand",
+    },
+    "Users": {
+        "User",
+        "Role",
+        "Role Profile",
+        "User Permissions",
+    },
+}
+
+STANDARD_WORKSPACE_VISIBLE_CARDS = {
+    "Accounting": {"Accounting Masters", "Multi Currency"},
+    "Buying": {"Supplier"},
+    "Stock": {"Items Catalogue", "Settings"},
+    "Users": {"Users", "Permissions"},
+}
+
+STANDARD_WORKSPACE_SHORTCUTS = {
+    "Accounting": [
+        {"type": "DocType", "label": "Company", "link_to": "Company", "color": "Blue"},
+        {"type": "DocType", "label": "Currency", "link_to": "Currency", "color": "Cyan"},
+        {"type": "DocType", "label": "Fiscal Year", "link_to": "Fiscal Year", "color": "Gray"},
+        {"type": "DocType", "label": "Chart of Accounts", "link_to": "Account", "color": "Green"},
+    ],
+    "Buying": [
+        {"type": "DocType", "label": "Supplier", "link_to": "Supplier", "color": "Blue"},
+        {"type": "DocType", "label": "Supplier Group", "link_to": "Supplier Group", "color": "Gray"},
+        {"type": "DocType", "label": "Contact", "link_to": "Contact", "color": "Cyan"},
+        {"type": "DocType", "label": "Address", "link_to": "Address", "color": "Green"},
+    ],
+    "Stock": [
+        {"type": "DocType", "label": "Item", "link_to": "Item", "color": "Blue"},
+        {"type": "DocType", "label": "Warehouse", "link_to": "Warehouse", "color": "Green"},
+        {"type": "DocType", "label": "Unit of Measure (UOM)", "link_to": "UOM", "color": "Cyan"},
+        {"type": "DocType", "label": "Item Group", "link_to": "Item Group", "color": "Gray"},
+    ],
+    "Users": [
+        {"type": "DocType", "label": "User", "link_to": "User", "color": "Blue"},
+        {"type": "DocType", "label": "User Permissions", "link_to": "User Permission", "color": "Green"},
+        {"type": "DocType", "label": "Role", "link_to": "Role", "color": "Gray"},
+        {"type": "DocType", "label": "Role Profile", "link_to": "Role Profile", "color": "Cyan"},
+    ],
+}
+
+STANDARD_WORKSPACE_DASHBOARD = {
+    "Accounting": {
+        "number_cards": ["PAAS Companies", "PAAS Accounts", "PAAS Fiscal Years", "PAAS Currencies"],
+        "charts": ["PAAS Company Currency Mix", "PAAS Account Root Type"],
+    },
+    "Buying": {
+        "number_cards": ["PAAS Suppliers", "PAAS Supplier Groups", "PAAS Contacts", "PAAS Addresses"],
+        "charts": ["PAAS Supplier Type Mix", "PAAS Supplier Group Mix"],
+    },
+    "Stock": {
+        "number_cards": ["PAAS Items", "PAAS Item Groups", "PAAS Warehouses", "PAAS UOMs"],
+        "charts": ["PAAS Item Disabled Status", "PAAS Warehouse Group Mix"],
+    },
+    "Users": {
+        "number_cards": ["PAAS Users", "PAAS Roles", "PAAS Role Profiles", "PAAS User Permissions"],
+        "charts": ["PAAS User Enabled Status", "PAAS User Type Mix"],
+    },
+}
 
 PARENT_WORKSPACE_CONTENT = [
     {"id": "paas_parent_header", "type": "header", "data": {"text": '<span class="h4"><b>Home</b></span>', "col": 12}},
@@ -72,6 +157,20 @@ NUMBER_CARDS = {
     "PAAS Vessel Equipment": {"document_type": "PAAS Vessel Equipment", "label": "Vessel Equipment"},
     "PAAS Hour Meter Batches": {"document_type": "PAAS Hour Meter Batch", "label": "Hour Meter Batches"},
     "PAAS Warehouses": {"document_type": "Warehouse", "label": "Warehouses"},
+    "PAAS Companies": {"document_type": "Company", "label": "Companies"},
+    "PAAS Accounts": {"document_type": "Account", "label": "Accounts"},
+    "PAAS Fiscal Years": {"document_type": "Fiscal Year", "label": "Fiscal Years"},
+    "PAAS Currencies": {"document_type": "Currency", "label": "Currencies"},
+    "PAAS Supplier Groups": {"document_type": "Supplier Group", "label": "Supplier Groups"},
+    "PAAS Contacts": {"document_type": "Contact", "label": "Contacts"},
+    "PAAS Addresses": {"document_type": "Address", "label": "Addresses"},
+    "PAAS Items": {"document_type": "Item", "label": "Items"},
+    "PAAS Item Groups": {"document_type": "Item Group", "label": "Item Groups"},
+    "PAAS UOMs": {"document_type": "UOM", "label": "UOMs"},
+    "PAAS Users": {"document_type": "User", "label": "Users"},
+    "PAAS Roles": {"document_type": "Role", "label": "Roles"},
+    "PAAS Role Profiles": {"document_type": "Role Profile", "label": "Role Profiles"},
+    "PAAS User Permissions": {"document_type": "User Permission", "label": "User Permissions"},
 }
 
 DASHBOARD_CHARTS = {
@@ -114,6 +213,46 @@ DASHBOARD_CHARTS = {
         "document_type": "PAAS Vessel",
         "group_by_based_on": "vessel_type",
         "label": "Vessel Types",
+    },
+    "PAAS Company Currency Mix": {
+        "document_type": "Company",
+        "group_by_based_on": "default_currency",
+        "label": "Company Currency Mix",
+    },
+    "PAAS Account Root Type": {
+        "document_type": "Account",
+        "group_by_based_on": "root_type",
+        "label": "Account Root Type",
+    },
+    "PAAS Supplier Type Mix": {
+        "document_type": "Supplier",
+        "group_by_based_on": "supplier_type",
+        "label": "Supplier Type Mix",
+    },
+    "PAAS Supplier Group Mix": {
+        "document_type": "Supplier",
+        "group_by_based_on": "supplier_group",
+        "label": "Supplier Group Mix",
+    },
+    "PAAS Item Disabled Status": {
+        "document_type": "Item",
+        "group_by_based_on": "disabled",
+        "label": "Item Disabled Status",
+    },
+    "PAAS Warehouse Group Mix": {
+        "document_type": "Warehouse",
+        "group_by_based_on": "is_group",
+        "label": "Warehouse Group Mix",
+    },
+    "PAAS User Enabled Status": {
+        "document_type": "User",
+        "group_by_based_on": "enabled",
+        "label": "User Enabled Status",
+    },
+    "PAAS User Type Mix": {
+        "document_type": "User",
+        "group_by_based_on": "user_type",
+        "label": "User Type Mix",
     },
 }
 
@@ -331,6 +470,7 @@ WORKFLOW_ACTIONS = ["Submit for Approval", "Approve", "Reject", "Revise"]
 
 
 def after_migrate():
+    sync_branding_settings()
     sync_workflow_masters()
     sync_default_approval_matrix()
     sync_requirement_list_workflow()
@@ -339,6 +479,20 @@ def after_migrate():
     sync_dashboard_assets()
     sync_workspace_links()
     sync_workspace_visibility()
+    sync_standard_workspace_link_visibility()
+    cleanup_sidebar_menu_workspaces()
+
+
+def sync_branding_settings():
+    app_logo = "/files/bn-logo.svg"
+
+    if frappe.db.exists("DocType", "Navbar Settings"):
+        frappe.db.set_single_value("Navbar Settings", "app_logo", app_logo)
+
+    if frappe.db.exists("DocType", "Website Settings"):
+        frappe.db.set_single_value("Website Settings", "app_logo", app_logo)
+
+    frappe.clear_cache()
 
 
 def sync_workflow_masters():
@@ -653,11 +807,108 @@ def sync_workspace_visibility():
         if frappe.db.exists("Workspace", workspace_name):
             frappe.db.set_value("Workspace", workspace_name, "is_hidden", 1)
 
-    for workspace_name in [PARENT_WORKSPACE, *CHILD_WORKSPACES]:
+    for workspace_name in [PARENT_WORKSPACE, *CHILD_WORKSPACES, *STANDARD_WORKSPACES_TO_SHOW]:
         if frappe.db.exists("Workspace", workspace_name):
             frappe.db.set_value("Workspace", workspace_name, "is_hidden", 0)
 
     frappe.clear_cache()
+
+
+def sync_standard_workspace_link_visibility():
+    for workspace_name, visible_links in STANDARD_WORKSPACE_VISIBLE_LINKS.items():
+        if not frappe.db.exists("Workspace", workspace_name):
+            continue
+
+        workspace = frappe.get_doc("Workspace", workspace_name)
+        visible_cards = STANDARD_WORKSPACE_VISIBLE_CARDS.get(workspace_name, set())
+        changed = False
+
+        for row in workspace.get("links", []):
+            should_show = False
+            if row.type == "Card Break":
+                should_show = row.label in visible_cards
+            else:
+                should_show = row.label in visible_links or row.link_to in visible_links
+
+            hidden = 0 if should_show else 1
+            if row.hidden != hidden:
+                row.hidden = hidden
+                changed = True
+
+        _set_workspace_shortcuts(workspace, STANDARD_WORKSPACE_SHORTCUTS.get(workspace_name, []))
+        workspace.content = json.dumps(_build_standard_workspace_content(workspace_name))
+        _set_workspace_number_cards(workspace, STANDARD_WORKSPACE_DASHBOARD.get(workspace_name, {}).get("number_cards", []))
+        _set_workspace_charts(workspace, STANDARD_WORKSPACE_DASHBOARD.get(workspace_name, {}).get("charts", []))
+        changed = True
+
+        if changed:
+            workspace.save(ignore_permissions=True)
+
+    frappe.clear_cache()
+
+
+def cleanup_sidebar_menu_workspaces():
+    parent_titles = [*CHILD_WORKSPACES, *STANDARD_WORKSPACES_TO_SHOW]
+    generated_workspaces = frappe.get_all(
+        "Workspace",
+        filters={"parent_page": ["in", parent_titles], "module": "PAAS Client"},
+        pluck="name",
+    )
+
+    for workspace_name in generated_workspaces:
+        doc = frappe.get_doc("Workspace", workspace_name)
+        if doc.title.startswith(f"{doc.parent_page} - "):
+            frappe.delete_doc("Workspace", workspace_name, ignore_permissions=True, force=True)
+
+    frappe.clear_cache()
+
+
+def _build_standard_workspace_content(workspace_name):
+    dashboard_config = STANDARD_WORKSPACE_DASHBOARD.get(workspace_name, {})
+    dashboard_content = _build_workspace_content(
+        [],
+        dashboard_config.get("number_cards", []),
+        dashboard_config.get("charts", []),
+    )
+
+    content = [
+        {
+            "id": f"paas_std_{frappe.scrub(workspace_name)}_header",
+            "type": "header",
+            "data": {"text": f'<span class="h4"><b>{workspace_name}</b></span>', "col": 12},
+        }
+    ]
+
+    shortcuts = STANDARD_WORKSPACE_SHORTCUTS.get(workspace_name, [])
+    for index, row in enumerate(shortcuts):
+        content.append(
+            {
+                "id": f"paas_std_{frappe.scrub(workspace_name)}_shortcut_{index}",
+                "type": "shortcut",
+                "data": {"shortcut_name": row["label"], "col": 3},
+            }
+        )
+
+    cards = sorted(STANDARD_WORKSPACE_VISIBLE_CARDS.get(workspace_name, set()))
+    if shortcuts and cards:
+        content.append(
+            {
+                "id": f"paas_std_{frappe.scrub(workspace_name)}_spacer",
+                "type": "spacer",
+                "data": {"col": 12},
+            }
+        )
+
+    for index, card_name in enumerate(cards):
+        content.append(
+            {
+                "id": f"paas_std_{frappe.scrub(workspace_name)}_card_{index}",
+                "type": "card",
+                "data": {"card_name": card_name, "col": 6},
+            }
+        )
+
+    return dashboard_content + content
 
 
 def _upsert_workspace(title, config):
