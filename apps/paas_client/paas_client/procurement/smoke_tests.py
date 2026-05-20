@@ -236,6 +236,7 @@ def run_negative_checks():
     department = _ensure_department(company)
     uom = _ensure_uom()
     item = _ensure_item(uom)
+    supplier = _ensure_supplier()
 
     errors = {}
 
@@ -278,7 +279,52 @@ def run_negative_checks():
     except Exception as exc:
         errors["engine_part_requires_side"] = str(exc)
 
-    expected = {"barge_requires_size_feet", "engine_part_requires_side"}
+    requirement = frappe.get_doc(
+        {
+            "doctype": "PAAS Requirement List",
+            "title": "Invalid Comparison Request",
+            "company": company,
+            "department": department,
+            "rl_date": "2026-04-16",
+            "rl_type": "Deck",
+            "purpose": "General",
+            "items": [{"item_code": item, "qty": 1, "uom": uom, "side": "None"}],
+        }
+    )
+    requirement.insert(ignore_permissions=True)
+
+    try:
+        frappe.get_doc(
+            {
+                "doctype": "PAAS Price Comparison",
+                "requirement_list": requirement.name,
+                "comparison_date": "2026-04-17",
+                "offers": [
+                    {
+                        "item_code": item,
+                        "supplier": supplier,
+                        "currency": "IDR",
+                        "qty": 1,
+                        "unit_price": 100000,
+                        "effective_total": 100000,
+                        "is_selected": 1,
+                    },
+                    {
+                        "item_code": item,
+                        "supplier": supplier,
+                        "currency": "IDR",
+                        "qty": 1,
+                        "unit_price": 90000,
+                        "effective_total": 90000,
+                        "is_selected": 1,
+                    },
+                ],
+            }
+        ).insert(ignore_permissions=True)
+    except Exception as exc:
+        errors["one_selected_offer_per_item"] = str(exc)
+
+    expected = {"barge_requires_size_feet", "engine_part_requires_side", "one_selected_offer_per_item"}
     missing = expected - set(errors)
     if missing:
         frappe.throw(f"Missing expected validation errors: {sorted(missing)}")
@@ -374,9 +420,48 @@ def run_multi_company_checks():
     }
 
 
+def run_report_export_checks():
+    from paas_client.procurement import reports
+
+    report_functions = {
+        "PAAS RL Detailed": reports.rl_detailed,
+        "PAAS PR Detailed": reports.pr_detailed,
+        "PAAS PO Detailed": reports.po_detailed,
+        "PAAS RI Detailed": reports.ri_detailed,
+        "PAAS DI Detailed": reports.di_detailed,
+        "PAAS Purchase Invoice": reports.purchase_invoice,
+        "PAAS Invoice Handoff": reports.invoice_handoff,
+        "PAAS Procurement KPI": reports.procurement_kpi,
+        "PAAS Approval Audit": reports.approval_audit,
+        "PAAS Price Comparison": reports.price_comparison,
+        "PAAS Contract Price": reports.contract_price,
+        "PAAS Manual Vendor Offer": reports.manual_vendor_offer,
+        "PAAS Contract vs Manual Price": reports.contract_vs_manual_price,
+        "PAAS Double Procurement Warning": reports.double_procurement_warning,
+        "PAAS Warehouse Item List": reports.warehouse_item_list,
+        "PAAS Warehouse Mutation Report": reports.warehouse_mutation_report,
+    }
+    checked = {}
+    for report_name, execute in report_functions.items():
+        if not frappe.db.exists("Report", report_name):
+            frappe.throw(f"Missing report: {report_name}")
+        report_type = frappe.db.get_value("Report", report_name, "report_type")
+        if report_type != "Script Report":
+            frappe.throw(f"Report {report_name} must be a Script Report.")
+        columns, data = execute({})
+        if not columns:
+            frappe.throw(f"Report {report_name} returned no columns.")
+        checked[report_name] = {"columns": len(columns), "rows": len(data)}
+
+    return checked
+
+
 class TestPAASProcurementSmoke(FrappeTestCase):
     def test_smoke_run(self):
         self.assertIn("price_comparison", run())
 
     def test_negative_checks(self):
         self.assertIn("engine_part_requires_side", run_negative_checks())
+
+    def test_report_export_checks(self):
+        self.assertIn("PAAS PO Detailed", run_report_export_checks())

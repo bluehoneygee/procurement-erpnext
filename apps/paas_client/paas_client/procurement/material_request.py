@@ -39,6 +39,8 @@ def make_material_request(requirement_list: str, target_warehouse: str | None = 
                 "uom": row.uom,
                 "schedule_date": nowdate(),
                 "warehouse": target_warehouse,
+                "paas_side": row.side,
+                "paas_requirement_list_item": row.name,
                 "description": row.notes,
             },
         )

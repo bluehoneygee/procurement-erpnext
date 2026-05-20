@@ -109,6 +109,29 @@
   },
   {
     "doctype": "Custom Field",
+    "name": "Purchase Order-paas_vendor_release_status",
+    "dt": "Purchase Order",
+    "fieldname": "paas_vendor_release_status",
+    "label": "Vendor Release Status",
+    "fieldtype": "Select",
+    "options": "Blocked\nReleased",
+    "default": "Blocked",
+    "insert_after": "paas_approval_threshold_amount"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order-paas_revision_status",
+    "dt": "Purchase Order",
+    "fieldname": "paas_revision_status",
+    "label": "Revision Status",
+    "fieldtype": "Select",
+    "options": "No Revision\nRevision Pending Review\nRevision Reviewed",
+    "default": "No Revision",
+    "read_only": 1,
+    "insert_after": "paas_vendor_release_status"
+  },
+  {
+    "doctype": "Custom Field",
     "name": "Purchase Invoice-paas_procurement_section",
     "dt": "Purchase Invoice",
     "fieldname": "paas_procurement_section",
@@ -159,6 +182,33 @@
   },
   {
     "doctype": "Custom Field",
+    "name": "Purchase Invoice-paas_surat_jalan_no",
+    "dt": "Purchase Invoice",
+    "fieldname": "paas_surat_jalan_no",
+    "label": "Surat Jalan No",
+    "fieldtype": "Data",
+    "insert_after": "paas_procurement_match_status"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Invoice-paas_surat_jalan_attachment",
+    "dt": "Purchase Invoice",
+    "fieldname": "paas_surat_jalan_attachment",
+    "label": "Surat Jalan Attachment",
+    "fieldtype": "Attach",
+    "insert_after": "paas_surat_jalan_no"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Invoice-paas_vendor_invoice_attachment",
+    "dt": "Purchase Invoice",
+    "fieldname": "paas_vendor_invoice_attachment",
+    "label": "Vendor Invoice Attachment",
+    "fieldtype": "Attach",
+    "insert_after": "paas_surat_jalan_attachment"
+  },
+  {
+    "doctype": "Custom Field",
     "name": "Purchase Invoice-paas_finance_handoff_status",
     "dt": "Purchase Invoice",
     "fieldname": "paas_finance_handoff_status",
@@ -166,7 +216,7 @@
     "fieldtype": "Select",
     "options": "Not Ready\nReady for Finance\nSent to Finance\nFinance Received\nRejected by Finance",
     "default": "Not Ready",
-    "insert_after": "paas_procurement_match_status"
+    "insert_after": "paas_vendor_invoice_attachment"
   },
   {
     "doctype": "Custom Field",
@@ -186,6 +236,28 @@
     "fieldtype": "Select",
     "options": "\nPort\nStarboard\nBoth\nNone",
     "insert_after": "warehouse"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order Item-paas_material_request_item",
+    "dt": "Purchase Order Item",
+    "fieldname": "paas_material_request_item",
+    "label": "PAAS PR Line",
+    "fieldtype": "Link",
+    "options": "Material Request Item",
+    "insert_after": "paas_side",
+    "description": "Traceability line reference back to the approved Purchase Requisition."
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Order Item-paas_requirement_list_item",
+    "dt": "Purchase Order Item",
+    "fieldname": "paas_requirement_list_item",
+    "label": "PAAS RL Line",
+    "fieldtype": "Link",
+    "options": "PAAS Requirement List Item",
+    "insert_after": "paas_material_request_item",
+    "description": "Traceability line reference back to the original Requirement List."
   },
   {
     "doctype": "Custom Field",
@@ -215,6 +287,27 @@
     "fieldtype": "Link",
     "options": "PAAS Vessel",
     "insert_after": "paas_requirement_list"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Material Request Item-paas_side",
+    "dt": "Material Request Item",
+    "fieldname": "paas_side",
+    "label": "Side",
+    "fieldtype": "Select",
+    "options": "\nPort\nStarboard\nBoth\nNone",
+    "insert_after": "warehouse"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Material Request Item-paas_requirement_list_item",
+    "dt": "Material Request Item",
+    "fieldname": "paas_requirement_list_item",
+    "label": "PAAS RL Line",
+    "fieldtype": "Link",
+    "options": "PAAS Requirement List Item",
+    "insert_after": "paas_side",
+    "description": "Traceability line reference back to the original Requirement List."
   },
   {
     "doctype": "Custom Field",
@@ -253,6 +346,24 @@
     "label": "Surat Jalan No",
     "fieldtype": "Data",
     "insert_after": "paas_vessel"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Receipt-paas_surat_jalan_attachment",
+    "dt": "Purchase Receipt",
+    "fieldname": "paas_surat_jalan_attachment",
+    "label": "Surat Jalan Attachment",
+    "fieldtype": "Attach",
+    "insert_after": "paas_surat_jalan_no"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Purchase Receipt-paas_goods_photo",
+    "dt": "Purchase Receipt",
+    "fieldname": "paas_goods_photo",
+    "label": "Goods Photo",
+    "fieldtype": "Attach Image",
+    "insert_after": "paas_surat_jalan_attachment"
   },
   {
     "doctype": "Custom Field",
@@ -312,6 +423,15 @@
     "fieldtype": "Small Text",
     "insert_after": "paas_vessel",
     "depends_on": "eval:doc.paas_source_document_type=='No Source'"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Delivery Note-paas_delivery_attachment",
+    "dt": "Delivery Note",
+    "fieldname": "paas_delivery_attachment",
+    "label": "Delivery Attachment",
+    "fieldtype": "Attach",
+    "insert_after": "paas_no_source_reason"
   },
   {
     "doctype": "Custom Field",

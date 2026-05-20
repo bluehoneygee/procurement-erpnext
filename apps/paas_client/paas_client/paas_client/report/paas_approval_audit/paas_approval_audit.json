@@ -1,0 +1,18 @@
+{
+  "doctype": "Report",
+  "name": "PAAS Approval Audit",
+  "report_name": "PAAS Approval Audit",
+  "module": "PAAS Client",
+  "ref_doctype": "PAAS Approval Audit",
+  "report_type": "Script Report",
+  "is_standard": "Yes",
+  "add_total_row": 0,
+  "disabled": 0,
+  "roles": [
+    {"role": "System Manager"},
+    {"role": "Purchase User"},
+    {"role": "Purchase Manager"},
+    {"role": "Stock Manager"},
+    {"role": "Accounts User"}
+  ]
+}

@@ -29,6 +29,14 @@ def approval_matrix_query(user):
     return company_query_condition_for("PAAS Approval Matrix", user)
 
 
+def approval_audit_query(user):
+    return company_query_condition_for("PAAS Approval Audit", user)
+
+
+def approval_delegation_query(user):
+    return company_query_condition_for("PAAS Approval Delegation", user)
+
+
 def invoice_handoff_query(user):
     return company_query_condition_for("PAAS Invoice Handoff", user)
 

@@ -147,6 +147,133 @@ def purchase_invoice(filters=None):
     return columns, data
 
 
+def invoice_handoff(filters=None):
+    filters = frappe._dict(filters or {})
+    columns = [
+        {"label": "Company", "fieldname": "company", "fieldtype": "Link", "options": "Company", "width": 160},
+        {"label": "Handoff", "fieldname": "handoff", "fieldtype": "Link", "options": "PAAS Invoice Handoff", "width": 150},
+        {"label": "Purchase Invoice", "fieldname": "purchase_invoice", "fieldtype": "Link", "options": "Purchase Invoice", "width": 150},
+        {"label": "Vendor", "fieldname": "supplier", "fieldtype": "Link", "options": "Supplier", "width": 180},
+        {"label": "Invoice Date", "fieldname": "posting_date", "fieldtype": "Date", "width": 110},
+        {"label": "Match Status", "fieldname": "match_status", "fieldtype": "Data", "width": 130},
+        {"label": "Handoff Status", "fieldname": "status", "fieldtype": "Data", "width": 140},
+        {"label": "Sent By", "fieldname": "sent_by", "fieldtype": "Link", "options": "User", "width": 150},
+        {"label": "Sent At", "fieldname": "sent_at", "fieldtype": "Datetime", "width": 170},
+        {"label": "Received By", "fieldname": "received_by", "fieldtype": "Link", "options": "User", "width": 150},
+        {"label": "Received At", "fieldname": "received_at", "fieldtype": "Datetime", "width": 170},
+        {"label": "Rejection Reason", "fieldname": "rejection_reason", "fieldtype": "Data", "width": 220},
+    ]
+    data = frappe.db.sql(
+        """
+        select fh.company, fh.name handoff, fh.purchase_invoice, pi.supplier, pi.posting_date,
+               pi.paas_procurement_match_status match_status, fh.status, fh.sent_by, fh.sent_at,
+               fh.received_by, fh.received_at, fh.rejection_reason
+        from `tabPAAS Invoice Handoff` fh
+        inner join `tabPurchase Invoice` pi on pi.name = fh.purchase_invoice
+        where fh.docstatus < 2
+          {conditions}
+        order by coalesce(fh.sent_at, fh.modified) desc, fh.name desc
+        """.format(conditions=_conditions("fh", filters, date_alias="pi", date_field="posting_date", include_vessel=False)),
+        _condition_values(filters),
+        as_dict=True,
+    )
+    return columns, data
+
+
+def approval_audit(filters=None):
+    filters = frappe._dict(filters or {})
+    columns = [
+        {"label": "Company", "fieldname": "company", "fieldtype": "Link", "options": "Company", "width": 160},
+        {"label": "Audit", "fieldname": "audit", "fieldtype": "Link", "options": "PAAS Approval Audit", "width": 150},
+        {"label": "Reference Doctype", "fieldname": "reference_doctype", "fieldtype": "Data", "width": 150},
+        {"label": "Reference", "fieldname": "reference_name", "fieldtype": "Dynamic Link", "options": "reference_doctype", "width": 160},
+        {"label": "Action", "fieldname": "action", "fieldtype": "Data", "width": 140},
+        {"label": "Workflow State", "fieldname": "workflow_state", "fieldtype": "Data", "width": 150},
+        {"label": "Status", "fieldname": "status", "fieldtype": "Data", "width": 120},
+        {"label": "Approver", "fieldname": "approver", "fieldtype": "Link", "options": "User", "width": 170},
+        {"label": "Approval Note", "fieldname": "approval_note", "fieldtype": "Data", "width": 240},
+        {"label": "Changed Fields", "fieldname": "changed_fields", "fieldtype": "Data", "width": 180},
+        {"label": "Before Value", "fieldname": "before_value", "fieldtype": "Data", "width": 220},
+        {"label": "After Value", "fieldname": "after_value", "fieldtype": "Data", "width": 220},
+        {"label": "IP Address", "fieldname": "ip_address", "fieldtype": "Data", "width": 130},
+        {"label": "Created At", "fieldname": "creation", "fieldtype": "Datetime", "width": 170},
+    ]
+    data = frappe.db.sql(
+        """
+        select aa.company, aa.name audit, aa.reference_doctype, aa.reference_name, aa.action,
+               aa.workflow_state, aa.status, aa.approver, aa.approval_note, aa.changed_fields,
+               aa.before_value, aa.after_value, aa.ip_address, aa.creation
+        from `tabPAAS Approval Audit` aa
+        where aa.docstatus < 2
+          {conditions}
+        order by aa.creation desc
+        """.format(conditions=_conditions("aa", filters, date_field="creation", include_vessel=False)),
+        _condition_values(filters),
+        as_dict=True,
+    )
+    return columns, data
+
+
+def procurement_kpi(filters=None):
+    filters = frappe._dict(filters or {})
+    columns = [
+        {"label": "Metric", "fieldname": "metric", "fieldtype": "Data", "width": 220},
+        {"label": "Value", "fieldname": "value", "fieldtype": "Float", "width": 120},
+        {"label": "Company", "fieldname": "company", "fieldtype": "Link", "options": "Company", "width": 160},
+    ]
+    values = _condition_values(filters)
+    company_condition = _conditions("po", filters, date_field=None, include_vessel=False, include_status=False)
+    invoice_company_condition = _conditions("pi", filters, date_field=None, include_vessel=False, include_status=False)
+    approval_company_condition = _conditions("aa", filters, date_field=None, include_vessel=False, include_status=False)
+    company = filters.get("company") or "All Permitted Companies"
+
+    open_po = frappe.db.sql(
+        f"""
+        select count(*)
+        from `tabPurchase Order` po
+        where po.docstatus < 2
+          and coalesce(po.status, '') not in ('Closed', 'Cancelled', 'Completed')
+          {company_condition}
+        """,
+        values,
+    )[0][0]
+    ready_invoice = frappe.db.sql(
+        f"""
+        select count(*)
+        from `tabPurchase Invoice` pi
+        where pi.docstatus < 2
+          and pi.paas_finance_handoff_status = 'Ready for Finance'
+          {invoice_company_condition}
+        """,
+        values,
+    )[0][0]
+    avg_approval_hours = frappe.db.sql(
+        f"""
+        select avg(timestampdiff(hour, creation, modified))
+        from `tabPAAS Approval Audit` aa
+        where aa.action in ('Approve', 'Reject')
+          {approval_company_condition}
+        """,
+        values,
+    )[0][0] or 0
+    po_value = frappe.db.sql(
+        f"""
+        select coalesce(sum(po.base_grand_total), 0)
+        from `tabPurchase Order` po
+        where po.docstatus < 2
+          {company_condition}
+        """,
+        values,
+    )[0][0]
+
+    return columns, [
+        {"metric": "Outstanding PO", "value": open_po, "company": company},
+        {"metric": "Ready for Finance Invoices", "value": ready_invoice, "company": company},
+        {"metric": "Average Approval Hours", "value": avg_approval_hours, "company": company},
+        {"metric": "Open Procurement Value", "value": po_value, "company": company},
+    ]
+
+
 def price_comparison(filters=None):
     filters = frappe._dict(filters or {})
     columns = [
@@ -160,6 +287,9 @@ def price_comparison(filters=None):
         {"label": "Price Source", "fieldname": "price_source", "fieldtype": "Data", "width": 120},
         {"label": "Currency", "fieldname": "currency", "fieldtype": "Link", "options": "Currency", "width": 90},
         {"label": "Unit Price", "fieldname": "unit_price", "fieldtype": "Currency", "width": 120},
+        {"label": "Tax Amount", "fieldname": "tax_amount", "fieldtype": "Currency", "width": 120},
+        {"label": "Other Cost", "fieldname": "other_cost", "fieldtype": "Currency", "width": 120},
+        {"label": "Lead Time Days", "fieldname": "lead_time_days", "fieldtype": "Int", "width": 110},
         {"label": "Effective Total", "fieldname": "effective_total", "fieldtype": "Currency", "width": 130},
         {"label": "Selected", "fieldname": "is_selected", "fieldtype": "Check", "width": 80},
         {"label": "Selection Reason", "fieldname": "selection_reason", "fieldtype": "Data", "width": 220},
@@ -168,8 +298,8 @@ def price_comparison(filters=None):
         """
         select pc.company, pc.name price_comparison, pc.comparison_date, pc.requirement_list,
                pc.material_request, offer.item_code, offer.supplier, offer.price_source,
-               offer.currency, offer.unit_price, offer.effective_total, offer.is_selected,
-               offer.selection_reason
+               offer.currency, offer.unit_price, offer.tax_amount, offer.other_cost,
+               offer.lead_time_days, offer.effective_total, offer.is_selected, offer.selection_reason
         from `tabPAAS Price Comparison` pc
         inner join `tabPAAS Vendor Offer` offer on offer.parent = pc.name
         where pc.docstatus < 2
@@ -238,14 +368,27 @@ def contract_vs_manual_price(filters=None):
             base.item_code,
             base.supplier,
             base.currency,
-            max(case when base.price_source = 'Contract Price' then base.unit_price end) contract_price,
-            max(case when base.price_source = 'Manual Price' then base.unit_price end) manual_price,
+            cast(substring_index(group_concat(
+                case when base.price_source = 'Contract Price' then base.unit_price end
+                order by base.comparison_date desc, base.price_comparison desc
+            ), ',', 1) as decimal(21, 9)) contract_price,
+            cast(substring_index(group_concat(
+                case when base.price_source = 'Manual Price' then base.unit_price end
+                order by base.comparison_date desc, base.price_comparison desc
+            ), ',', 1) as decimal(21, 9)) manual_price,
             (
-                max(case when base.price_source = 'Manual Price' then base.unit_price end)
-                - max(case when base.price_source = 'Contract Price' then base.unit_price end)
+                cast(substring_index(group_concat(
+                    case when base.price_source = 'Manual Price' then base.unit_price end
+                    order by base.comparison_date desc, base.price_comparison desc
+                ), ',', 1) as decimal(21, 9))
+                - cast(substring_index(group_concat(
+                    case when base.price_source = 'Contract Price' then base.unit_price end
+                    order by base.comparison_date desc, base.price_comparison desc
+                ), ',', 1) as decimal(21, 9))
             ) variance
         from (
-            select pc.company, offer.item_code, offer.supplier, offer.currency, offer.price_source, offer.unit_price
+            select pc.company, pc.name price_comparison, pc.comparison_date,
+                   offer.item_code, offer.supplier, offer.currency, offer.price_source, offer.unit_price
             from `tabPAAS Price Comparison` pc
             inner join `tabPAAS Vendor Offer` offer on offer.parent = pc.name
             where pc.docstatus < 2

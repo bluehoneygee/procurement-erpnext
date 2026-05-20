@@ -49,6 +49,8 @@ NUMBER_CARDS = {
     "PAAS Price Comparisons": {"document_type": "PAAS Price Comparison", "label": "Price Comparisons"},
     "PAAS Contract Prices": {"document_type": "PAAS Contract Price", "label": "Contract Prices"},
     "PAAS Approval Matrix": {"document_type": "PAAS Approval Matrix", "label": "Approval Matrix"},
+    "PAAS Approval Audit": {"document_type": "PAAS Approval Audit", "label": "Approval Audit"},
+    "PAAS Approval Delegations": {"document_type": "PAAS Approval Delegation", "label": "Approval Delegations"},
     "PAAS Purchase Orders": {"document_type": "Purchase Order", "label": "Purchase Orders"},
     "PAAS Purchase Receipts": {"document_type": "Purchase Receipt", "label": "Receive Items"},
     "PAAS Delivery Notes": {"document_type": "Delivery Note", "label": "Delivery Items"},
@@ -141,6 +143,8 @@ CHILD_WORKSPACES = {
             {"type": "Link", "label": "Price Comparison", "link_type": "DocType", "link_to": "PAAS Price Comparison"},
             {"type": "Link", "label": "Contract Price", "link_type": "DocType", "link_to": "PAAS Contract Price"},
             {"type": "Link", "label": "Approval Matrix", "link_type": "DocType", "link_to": "PAAS Approval Matrix"},
+            {"type": "Link", "label": "Approval Delegation", "link_type": "DocType", "link_to": "PAAS Approval Delegation"},
+            {"type": "Link", "label": "Approval Audit", "link_type": "DocType", "link_to": "PAAS Approval Audit"},
             {"type": "Link", "label": "Purchase Order", "link_type": "DocType", "link_to": "Purchase Order"},
             {"type": "Link", "label": "Batch Approval", "link_type": "Page", "link_to": "paas-batch-approval"},
             {"type": "Card Break", "label": "Finance Handoff"},
@@ -153,6 +157,8 @@ CHILD_WORKSPACES = {
             {"type": "DocType", "label": "Price Comparison", "link_to": "PAAS Price Comparison", "color": "Yellow"},
             {"type": "DocType", "label": "Contract Price", "link_to": "PAAS Contract Price", "color": "Purple"},
             {"type": "DocType", "label": "Approval Matrix", "link_to": "PAAS Approval Matrix", "color": "Gray"},
+            {"type": "DocType", "label": "Approval Delegation", "link_to": "PAAS Approval Delegation", "color": "Gray"},
+            {"type": "DocType", "label": "Approval Audit", "link_to": "PAAS Approval Audit", "color": "Gray"},
             {"type": "DocType", "label": "Purchase Order", "link_to": "Purchase Order", "color": "Green"},
             {"type": "Page", "label": "Batch Approval", "link_to": "paas-batch-approval", "color": "Gray"},
         ],
@@ -223,6 +229,9 @@ CHILD_WORKSPACES = {
             {"type": "Link", "label": "PAAS RI Detailed", "link_type": "Report", "link_to": "PAAS RI Detailed", "is_query_report": 1},
             {"type": "Link", "label": "PAAS DI Detailed", "link_type": "Report", "link_to": "PAAS DI Detailed", "is_query_report": 1},
             {"type": "Link", "label": "PAAS Purchase Invoice", "link_type": "Report", "link_to": "PAAS Purchase Invoice", "is_query_report": 1},
+            {"type": "Link", "label": "PAAS Invoice Handoff", "link_type": "Report", "link_to": "PAAS Invoice Handoff", "is_query_report": 1},
+            {"type": "Link", "label": "PAAS Procurement KPI", "link_type": "Report", "link_to": "PAAS Procurement KPI", "is_query_report": 1},
+            {"type": "Link", "label": "PAAS Approval Audit", "link_type": "Report", "link_to": "PAAS Approval Audit", "is_query_report": 1},
             {"type": "Link", "label": "PAAS Price Comparison", "link_type": "Report", "link_to": "PAAS Price Comparison", "is_query_report": 1},
             {"type": "Link", "label": "PAAS Contract Price", "link_type": "Report", "link_to": "PAAS Contract Price", "is_query_report": 1},
             {"type": "Link", "label": "PAAS Manual Vendor Offer", "link_type": "Report", "link_to": "PAAS Manual Vendor Offer", "is_query_report": 1},
@@ -271,6 +280,7 @@ CHILD_WORKSPACES = {
             {"type": "Link", "label": "Journal Entry", "link_type": "DocType", "link_to": "Journal Entry"},
             {"type": "Card Break", "label": "Finance Reports"},
             {"type": "Link", "label": "PAAS Purchase Invoice", "link_type": "Report", "link_to": "PAAS Purchase Invoice", "is_query_report": 1},
+            {"type": "Link", "label": "PAAS Invoice Handoff", "link_type": "Report", "link_to": "PAAS Invoice Handoff", "is_query_report": 1},
             {"type": "Link", "label": "Accounts Payable", "link_type": "Report", "link_to": "Accounts Payable", "is_query_report": 1},
             {"type": "Link", "label": "General Ledger", "link_type": "Report", "link_to": "General Ledger", "is_query_report": 1},
         ],
@@ -310,6 +320,8 @@ OBSOLETE_WORKSPACES = [
 WORKFLOW_STATES = {
     "Draft": "Inverse",
     "Pending Approval": "Warning",
+    "Management Level 1 Approved": "Info",
+    "Management Level 2 Approved": "Info",
     "Approved": "Success",
     "Rejected": "Danger",
     "Cancelled": "Danger",
@@ -323,6 +335,7 @@ def after_migrate():
     sync_default_approval_matrix()
     sync_requirement_list_workflow()
     sync_purchase_order_workflow()
+    sync_procurement_notifications()
     sync_dashboard_assets()
     sync_workspace_links()
     sync_workspace_visibility()
@@ -405,16 +418,109 @@ def sync_purchase_order_workflow():
         states=[
             {"state": "Draft", "doc_status": "0", "allow_edit": "Purchase User"},
             {"state": "Pending Approval", "doc_status": "0", "allow_edit": "Purchase Manager"},
+            {"state": "Management Level 1 Approved", "doc_status": "0", "allow_edit": "Purchase Manager"},
+            {"state": "Management Level 2 Approved", "doc_status": "0", "allow_edit": "Purchase Manager"},
             {"state": "Approved", "doc_status": "1", "allow_edit": "Purchase Manager"},
             {"state": "Rejected", "doc_status": "0", "allow_edit": "Purchase Manager"},
         ],
         transitions=[
             {"state": "Draft", "action": "Submit for Approval", "next_state": "Pending Approval", "allowed": "Purchase User"},
-            {"state": "Pending Approval", "action": "Approve", "next_state": "Approved", "allowed": "Purchase Manager"},
+            {
+                "state": "Pending Approval",
+                "action": "Approve",
+                "next_state": "Approved",
+                "allowed": "Purchase Manager",
+                "condition": 'doc.paas_approval_level_required == "Management Level 1"',
+            },
+            {
+                "state": "Pending Approval",
+                "action": "Approve",
+                "next_state": "Management Level 1 Approved",
+                "allowed": "Purchase Manager",
+                "condition": 'doc.paas_approval_level_required in ["Management Level 2", "Management Level 3"]',
+            },
+            {
+                "state": "Management Level 1 Approved",
+                "action": "Approve",
+                "next_state": "Approved",
+                "allowed": "Purchase Manager",
+                "condition": 'doc.paas_approval_level_required == "Management Level 2"',
+            },
+            {
+                "state": "Management Level 1 Approved",
+                "action": "Approve",
+                "next_state": "Management Level 2 Approved",
+                "allowed": "Purchase Manager",
+                "condition": 'doc.paas_approval_level_required == "Management Level 3"',
+            },
+            {
+                "state": "Management Level 2 Approved",
+                "action": "Approve",
+                "next_state": "Approved",
+                "allowed": "Purchase Manager",
+                "condition": 'doc.paas_approval_level_required == "Management Level 3"',
+            },
             {"state": "Pending Approval", "action": "Reject", "next_state": "Rejected", "allowed": "Purchase Manager"},
+            {"state": "Management Level 1 Approved", "action": "Reject", "next_state": "Rejected", "allowed": "Purchase Manager"},
+            {"state": "Management Level 2 Approved", "action": "Reject", "next_state": "Rejected", "allowed": "Purchase Manager"},
             {"state": "Rejected", "action": "Revise", "next_state": "Draft", "allowed": "Purchase User"},
         ],
     )
+
+
+def sync_procurement_notifications():
+    notifications = [
+        {
+            "name": "PAAS Requirement List Pending Approval",
+            "document_type": "PAAS Requirement List",
+            "subject": "Requirement List {{ doc.name }} pending approval",
+            "condition": 'doc.workflow_state == "Pending Approval"',
+            "receiver_by_role": "Stock Manager",
+            "message": "Requirement List {{ doc.name }} for {{ doc.company }} is pending approval.",
+        },
+        {
+            "name": "PAAS Purchase Order Pending Approval",
+            "document_type": "Purchase Order",
+            "subject": "Purchase Order {{ doc.name }} pending approval",
+            "condition": 'doc.workflow_state in ["Pending Approval", "Management Level 1 Approved", "Management Level 2 Approved"]',
+            "receiver_by_role": "Purchase Manager",
+            "message": "Purchase Order {{ doc.name }} for {{ doc.company }} requires approval. Total: {{ doc.get_formatted('grand_total') }}.",
+        },
+        {
+            "name": "PAAS Invoice Ready for Finance",
+            "document_type": "Purchase Invoice",
+            "subject": "Purchase Invoice {{ doc.name }} ready for Finance",
+            "condition": 'doc.paas_finance_handoff_status == "Ready for Finance"',
+            "receiver_by_role": "Accounts User",
+            "message": "Purchase Invoice {{ doc.name }} has been matched by Procurement and is ready for Finance handoff.",
+        },
+    ]
+
+    for row in notifications:
+        _upsert_notification(row)
+
+
+def _upsert_notification(config):
+    doc = frappe.get_doc("Notification", config["name"]) if frappe.db.exists("Notification", config["name"]) else frappe.new_doc("Notification")
+    doc.name = config["name"]
+    doc.flags.name_set = True
+    doc.enabled = 1
+    doc.is_standard = 0
+    doc.channel = "System Notification"
+    doc.subject = config["subject"]
+    doc.event = "Value Change"
+    doc.document_type = config["document_type"]
+    doc.value_changed = "workflow_state" if config["document_type"] != "Purchase Invoice" else "paas_finance_handoff_status"
+    doc.condition = config["condition"]
+    doc.message_type = "Markdown"
+    doc.message = config["message"]
+    doc.set("recipients", [])
+    doc.append("recipients", {"receiver_by_role": config["receiver_by_role"]})
+
+    if doc.is_new():
+        doc.insert(ignore_permissions=True)
+    else:
+        doc.save(ignore_permissions=True)
 
 
 def _upsert_workflow(workflow_name, document_type, states, transitions):

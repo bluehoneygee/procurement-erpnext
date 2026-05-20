@@ -1,0 +1,25 @@
+{
+  "doctype": "DocType",
+  "name": "PAAS Approval Delegation",
+  "module": "PAAS Client",
+  "custom": 0,
+  "autoname": "format:AD-{YYYY}-{#####}",
+  "title_field": "delegate_user",
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "fields": [
+    {"fieldname": "company", "label": "Company", "fieldtype": "Link", "options": "Company"},
+    {"fieldname": "delegator", "label": "Delegator", "fieldtype": "Link", "options": "User", "reqd": 1},
+    {"fieldname": "delegate_user", "label": "Delegate User", "fieldtype": "Link", "options": "User", "reqd": 1},
+    {"fieldname": "reference_doctype", "label": "Reference Doctype", "fieldtype": "Link", "options": "DocType"},
+    {"fieldname": "from_date", "label": "From Date", "fieldtype": "Date", "reqd": 1},
+    {"fieldname": "to_date", "label": "To Date", "fieldtype": "Date", "reqd": 1},
+    {"fieldname": "delegation_reason", "label": "Delegation Reason", "fieldtype": "Small Text", "reqd": 1},
+    {"fieldname": "is_active", "label": "Is Active", "fieldtype": "Check", "default": 1}
+  ],
+  "permissions": [
+    {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1},
+    {"role": "Purchase Manager", "read": 1, "write": 1, "create": 1},
+    {"role": "Stock Manager", "read": 1, "write": 1, "create": 1}
+  ]
+}

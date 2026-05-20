@@ -15,14 +15,14 @@ doctype_js = {
 
 doc_events = {
     "Material Request": {
-        "validate": "paas_client.procurement.validators.validate_company_scoped_doc",
+        "validate": "paas_client.procurement.validators.validate_material_request",
     },
     "Purchase Order": {
         "validate": "paas_client.procurement.validators.validate_purchase_order",
         "on_update_after_submit": "paas_client.procurement.validators.validate_purchase_order_revision",
     },
     "Purchase Receipt": {
-        "validate": "paas_client.procurement.validators.validate_company_scoped_doc",
+        "validate": "paas_client.procurement.validators.validate_purchase_receipt",
     },
     "Purchase Invoice": {
         "validate": "paas_client.procurement.validators.validate_purchase_invoice",
@@ -40,6 +40,8 @@ permission_query_conditions = {
     "PAAS Price Comparison": "paas_client.procurement.permissions.price_comparison_query",
     "PAAS Contract Price": "paas_client.procurement.permissions.contract_price_query",
     "PAAS Approval Matrix": "paas_client.procurement.permissions.approval_matrix_query",
+    "PAAS Approval Audit": "paas_client.procurement.permissions.approval_audit_query",
+    "PAAS Approval Delegation": "paas_client.procurement.permissions.approval_delegation_query",
     "PAAS Invoice Handoff": "paas_client.procurement.permissions.invoice_handoff_query",
     "Material Request": "paas_client.procurement.permissions.material_request_query",
     "Purchase Order": "paas_client.procurement.permissions.purchase_order_query",

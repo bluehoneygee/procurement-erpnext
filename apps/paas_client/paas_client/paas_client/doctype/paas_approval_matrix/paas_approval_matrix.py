@@ -19,6 +19,8 @@ class PAASApprovalMatrix(Document):
                 "company": self.company,
                 "document_type": self.document_type,
                 "department": self.department,
+                "location": self.location,
+                "procurement_category": self.procurement_category,
                 "currency": self.currency,
                 "threshold_amount": self.threshold_amount,
                 "approval_level": self.approval_level,

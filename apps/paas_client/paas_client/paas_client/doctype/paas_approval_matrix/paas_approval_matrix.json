@@ -11,6 +11,8 @@
     {"fieldname": "company", "label": "Company", "fieldtype": "Link", "options": "Company"},
     {"fieldname": "document_type", "label": "Document Type", "fieldtype": "Select", "options": "Purchase Order\nPAAS Requirement List", "default": "Purchase Order", "reqd": 1},
     {"fieldname": "department", "label": "Department", "fieldtype": "Link", "options": "Department"},
+    {"fieldname": "location", "label": "Location / Warehouse", "fieldtype": "Link", "options": "Warehouse"},
+    {"fieldname": "procurement_category", "label": "Procurement Category", "fieldtype": "Select", "options": "\nRecurring\nNon Recurring Primary\nNon Recurring Secondary\nDocking"},
     {"fieldname": "currency", "label": "Currency", "fieldtype": "Link", "options": "Currency", "default": "IDR"},
     {"fieldname": "threshold_amount", "label": "Threshold Amount", "fieldtype": "Currency", "reqd": 1, "default": 0},
     {"fieldname": "approval_level", "label": "Approval Level", "fieldtype": "Select", "options": "Management Level 1\nManagement Level 2\nManagement Level 3", "reqd": 1},

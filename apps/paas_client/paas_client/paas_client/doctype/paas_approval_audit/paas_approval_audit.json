@@ -1,0 +1,32 @@
+{
+  "doctype": "DocType",
+  "name": "PAAS Approval Audit",
+  "module": "PAAS Client",
+  "custom": 0,
+  "is_submittable": 0,
+  "autoname": "format:AA-{YYYY}-{#####}",
+  "title_field": "reference_name",
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "fields": [
+    {"fieldname": "company", "label": "Company", "fieldtype": "Link", "options": "Company"},
+    {"fieldname": "reference_doctype", "label": "Reference Doctype", "fieldtype": "Link", "options": "DocType", "reqd": 1},
+    {"fieldname": "reference_name", "label": "Reference Name", "fieldtype": "Dynamic Link", "options": "reference_doctype", "reqd": 1},
+    {"fieldname": "action", "label": "Action", "fieldtype": "Data", "reqd": 1},
+    {"fieldname": "workflow_state", "label": "Workflow State", "fieldtype": "Data"},
+    {"fieldname": "status", "label": "Status", "fieldtype": "Data"},
+    {"fieldname": "approver", "label": "Approver", "fieldtype": "Link", "options": "User", "reqd": 1},
+    {"fieldname": "approval_note", "label": "Approval Note", "fieldtype": "Small Text"},
+    {"fieldname": "changed_fields", "label": "Changed Fields", "fieldtype": "Small Text"},
+    {"fieldname": "before_value", "label": "Before Value", "fieldtype": "Code", "options": "JSON"},
+    {"fieldname": "after_value", "label": "After Value", "fieldtype": "Code", "options": "JSON"},
+    {"fieldname": "ip_address", "label": "IP Address", "fieldtype": "Data"},
+    {"fieldname": "user_agent", "label": "User Agent", "fieldtype": "Small Text"}
+  ],
+  "permissions": [
+    {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1},
+    {"role": "Purchase Manager", "read": 1, "create": 1},
+    {"role": "Purchase User", "read": 1},
+    {"role": "Accounts User", "read": 1}
+  ]
+}
