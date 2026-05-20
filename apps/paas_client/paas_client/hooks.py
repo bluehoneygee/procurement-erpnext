@@ -6,7 +6,7 @@ app_email = "dev@example.com"
 app_license = "MIT"
 
 app_include_js = []
-app_include_css = []
+app_include_css = ["/assets/paas_client/css/paas_branding.css"]
 
 doctype_js = {
     "PAAS Requirement List": "public/js/paas_requirement_list.js",

@@ -1,3 +1,5 @@
+import time
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
@@ -5,6 +7,13 @@ from paas_client.procurement.access import set_user_company_permission
 
 
 def _delete_if_exists(doctype: str, name: str) -> None:
+    for _ in range(3):
+        try:
+            if frappe.db.exists(doctype, name):
+                frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
+            return
+        except (frappe.QueryTimeoutError, frappe.ValidationError):
+            time.sleep(0.2)
     if frappe.db.exists(doctype, name):
         frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
 
@@ -40,20 +49,27 @@ def _ensure_company_named(company: str, abbr: str) -> str:
 
 
 def _ensure_department(company: str) -> str:
-    department = "Technical Test - PAST"
-    if not frappe.db.exists("Department", department):
-        frappe.get_doc(
-            {
-                "doctype": "Department",
-                "department_name": "Technical Test",
-                "company": company,
-            }
-        ).insert(ignore_permissions=True)
-    return department
+    existing = frappe.db.get_value(
+        "Department",
+        {"department_name": "Technical Test", "company": company},
+        "name",
+    )
+    if existing:
+        return existing
+
+    doc = frappe.get_doc(
+        {
+            "doctype": "Department",
+            "department_name": "Technical Test",
+            "company": company,
+        }
+    )
+    doc.insert(ignore_permissions=True)
+    return doc.name
 
 
 def _ensure_uom() -> str:
-    if not frappe.db.exists("UOM", "PCS"):
+    if not frappe.db.exists("UOM", {"uom_name": "PCS"}):
         frappe.get_doc({"doctype": "UOM", "uom_name": "PCS"}).insert(ignore_permissions=True)
     return "PCS"
 
@@ -74,6 +90,38 @@ def _ensure_item(uom: str) -> str:
     return item
 
 
+def _ensure_warehouse(company: str) -> str:
+    warehouse_name = "PAAS Smoke Warehouse"
+    existing = frappe.db.get_value(
+        "Warehouse",
+        {"warehouse_name": warehouse_name, "company": company},
+        "name",
+    )
+    if existing:
+        return existing
+
+    doc = frappe.get_doc(
+        {
+            "doctype": "Warehouse",
+            "warehouse_name": warehouse_name,
+            "company": company,
+            "is_group": 0,
+        }
+    )
+    try:
+        doc.insert(ignore_permissions=True)
+        return doc.name
+    except frappe.DuplicateEntryError:
+        fallback = frappe.db.get_value(
+            "Warehouse",
+            {"warehouse_name": warehouse_name, "company": company},
+            "name",
+        )
+        if fallback:
+            return fallback
+        raise
+
+
 def _ensure_supplier() -> str:
     supplier = "PT Alpha Marine Parts Test"
     if not frappe.db.exists("Supplier", supplier):
@@ -86,16 +134,48 @@ def _ensure_supplier() -> str:
                 "paas_vendor_approval_reason": "Approved for PAAS smoke test.",
             }
         ).insert(ignore_permissions=True)
-    else:
-        frappe.db.set_value(
-            "Supplier",
-            supplier,
-            {
-                "paas_vendor_approval_status": "Approved",
-                "paas_vendor_approval_reason": "Approved for PAAS smoke test.",
-            },
-        )
     return supplier
+
+
+def _ensure_requester_user(company: str) -> str:
+    user = "requester.pas@example.com"
+
+    if not frappe.db.exists("User", user):
+        frappe.get_doc(
+            {
+                "doctype": "User",
+                "email": user,
+                "first_name": "PAS",
+                "last_name": "Requester",
+                "send_welcome_email": 0,
+                "roles": [
+                    {"role": "Purchase User"},
+                    {"role": "Stock User"},
+                ],
+            }
+        ).insert(ignore_permissions=True)
+
+    for _ in range(3):
+        try:
+            user_doc = frappe.get_doc("User", user)
+            existing_roles = {row.role for row in user_doc.roles}
+            for role in ("Purchase User", "Stock User"):
+                if role not in existing_roles:
+                    user_doc.append("roles", {"role": role})
+            user_doc.save(ignore_permissions=True)
+            break
+        except frappe.TimestampMismatchError:
+            time.sleep(0.2)
+    else:
+        user_doc = frappe.get_doc("User", user)
+        existing_roles = {row.role for row in user_doc.roles}
+        for role in ("Purchase User", "Stock User"):
+            if role not in existing_roles:
+                user_doc.append("roles", {"role": role})
+        user_doc.save(ignore_permissions=True)
+
+    set_user_company_permission(user, company)
+    return user
 
 
 def run():
@@ -228,6 +308,63 @@ def run():
         "requirement_list": requirement.name,
         "price_comparison": comparison.name,
         "updated_hour_meter": updated_hour,
+    }
+
+
+def run_no_approval_checks():
+    company = _ensure_company()
+    uom = _ensure_uom()
+    item = _ensure_item(uom)
+    warehouse = _ensure_warehouse(company)
+    supplier = _ensure_supplier()
+    user = _ensure_requester_user(company)
+    original_user = frappe.session.user
+
+    blocked_error = None
+    workflow_state = None
+    po_name = None
+    try:
+        frappe.set_user(user)
+        try:
+            po = frappe.get_doc(
+                {
+                    "doctype": "Purchase Order",
+                    "company": company,
+                    "supplier": supplier,
+                    "schedule_date": "2026-05-20",
+                    "paas_vendor_release_status": "Released",
+                    "items": [
+                        {
+                            "item_code": item,
+                            "qty": 1,
+                            "uom": uom,
+                            "schedule_date": "2026-05-20",
+                            "rate": 100000,
+                            "warehouse": warehouse,
+                        }
+                    ],
+                }
+            )
+            po.insert(ignore_permissions=True)
+            po_name = po.name
+            workflow_state = po.get("workflow_state")
+        except Exception as exc:
+            blocked_error = str(exc)
+    finally:
+        frappe.set_user(original_user)
+
+    if not blocked_error:
+        frappe.throw("Expected vendor release to be blocked before approval workflow.")
+
+    if "cannot be released to vendor before approval is complete" not in blocked_error.lower():
+        frappe.throw(f"Unexpected no-approval error message: {blocked_error}")
+
+    return {
+        "user": user,
+        "purchase_order": po_name,
+        "warehouse": warehouse,
+        "workflow_state": workflow_state,
+        "blocked_error": blocked_error,
     }
 
 
@@ -462,6 +599,9 @@ class TestPAASProcurementSmoke(FrappeTestCase):
 
     def test_negative_checks(self):
         self.assertIn("engine_part_requires_side", run_negative_checks())
+
+    def test_no_approval_checks(self):
+        self.assertIn("blocked_error", run_no_approval_checks())
 
     def test_report_export_checks(self):
         self.assertIn("PAAS PO Detailed", run_report_export_checks())

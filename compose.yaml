@@ -102,6 +102,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-admin}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-admin}
+    ports:
+      - "${DB_PORT_HOST:-3307}:3306"
     volumes:
       - db-data:/var/lib/mysql
 
