@@ -9,6 +9,7 @@
   "sort_field": "modified",
   "sort_order": "DESC",
   "fields": [
+    {"fieldname": "company", "label": "Company", "fieldtype": "Link", "options": "Company", "read_only": 1},
     {"fieldname": "requirement_list", "label": "Requirement List", "fieldtype": "Link", "options": "PAAS Requirement List", "reqd": 1},
     {"fieldname": "material_request", "label": "ERPNext Material Request", "fieldtype": "Link", "options": "Material Request"},
     {"fieldname": "comparison_date", "label": "Comparison Date", "fieldtype": "Date", "reqd": 1},

@@ -117,6 +117,16 @@
   },
   {
     "doctype": "Custom Field",
+    "name": "Purchase Invoice-paas_purchase_receipt",
+    "dt": "Purchase Invoice",
+    "fieldname": "paas_purchase_receipt",
+    "label": "Receive Item",
+    "fieldtype": "Link",
+    "options": "Purchase Receipt",
+    "insert_after": "paas_vessel"
+  },
+  {
+    "doctype": "Custom Field",
     "name": "Purchase Invoice-paas_procurement_match_status",
     "dt": "Purchase Invoice",
     "fieldname": "paas_procurement_match_status",
@@ -124,7 +134,7 @@
     "fieldtype": "Select",
     "options": "Pending Match\nMatched\nDisputed",
     "default": "Pending Match",
-    "insert_after": "paas_vessel"
+    "insert_after": "paas_purchase_receipt"
   },
   {
     "doctype": "Custom Field",
@@ -216,6 +226,15 @@
   },
   {
     "doctype": "Custom Field",
+    "name": "Purchase Receipt-paas_surat_jalan_no",
+    "dt": "Purchase Receipt",
+    "fieldname": "paas_surat_jalan_no",
+    "label": "Surat Jalan No",
+    "fieldtype": "Data",
+    "insert_after": "paas_vessel"
+  },
+  {
+    "doctype": "Custom Field",
     "name": "Delivery Note-paas_client_section",
     "dt": "Delivery Note",
     "fieldname": "paas_client_section",
@@ -272,5 +291,36 @@
     "fieldtype": "Small Text",
     "insert_after": "paas_vessel",
     "depends_on": "eval:doc.paas_source_document_type=='No Source'"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Supplier-paas_vendor_approval_status",
+    "dt": "Supplier",
+    "fieldname": "paas_vendor_approval_status",
+    "label": "PAAS Vendor Approval Status",
+    "fieldtype": "Select",
+    "options": "Draft\nPending Approval\nApproved\nRejected",
+    "default": "Draft",
+    "insert_after": "supplier_type"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "Supplier-paas_vendor_approval_reason",
+    "dt": "Supplier",
+    "fieldname": "paas_vendor_approval_reason",
+    "label": "PAAS Vendor Approval Reason",
+    "fieldtype": "Small Text",
+    "insert_after": "paas_vendor_approval_status"
+  },
+  {
+    "doctype": "Custom Field",
+    "name": "User-paas_default_company",
+    "dt": "User",
+    "fieldname": "paas_default_company",
+    "label": "PAAS Default Company",
+    "fieldtype": "Link",
+    "options": "Company",
+    "insert_after": "role_profile_name",
+    "description": "Primary company identity for PAAS multi-company operations."
   }
 ]

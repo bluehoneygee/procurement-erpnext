@@ -52,6 +52,7 @@ def get_purchase_order_timeline(purchase_order: str):
     events.extend(_linked_purchase_receipts(po.name))
     events.extend(_linked_delivery_notes(po.name, requirement_list))
     events.extend(_linked_purchase_invoices(po.name))
+    events.extend(_linked_invoice_handoffs(po.name))
     events.extend(_workflow_actions("Purchase Order", po.name))
 
     return {
@@ -131,6 +132,26 @@ def _linked_purchase_invoices(purchase_order):
         from `tabPurchase Invoice` pi
         inner join `tabPurchase Invoice Item` pii on pii.parent = pi.name
         where pii.purchase_order = %s and pi.docstatus < 2
+        """,
+        purchase_order,
+        as_dict=True,
+    )
+
+
+def _linked_invoice_handoffs(purchase_order):
+    return frappe.db.sql(
+        """
+        select distinct
+            'Finance Handoff' as event_type,
+            'PAAS Invoice Handoff' as document_type,
+            fh.name as document_name,
+            fh.status,
+            coalesce(fh.received_at, fh.sent_at, fh.modified) as date,
+            fh.owner,
+            concat('Invoice: ', fh.purchase_invoice, ', Status: ', fh.status) as summary
+        from `tabPAAS Invoice Handoff` fh
+        inner join `tabPurchase Invoice Item` pii on pii.parent = fh.purchase_invoice
+        where pii.purchase_order = %s and fh.docstatus < 2
         """,
         purchase_order,
         as_dict=True,

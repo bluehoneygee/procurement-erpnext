@@ -1,0 +1,8 @@
+frappe.query_reports["PAAS RL Detailed"] = {
+	filters: [
+		{ fieldname: "company", label: __("Company"), fieldtype: "Link", options: "Company" },
+		{ fieldname: "vessel", label: __("Vessel"), fieldtype: "Link", options: "PAAS Vessel" },
+		{ fieldname: "from_date", label: __("From Date"), fieldtype: "Date" },
+		{ fieldname: "to_date", label: __("To Date"), fieldtype: "Date" },
+	],
+};

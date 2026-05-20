@@ -1,12 +1,16 @@
 import frappe
 from frappe import _
 
+from paas_client.procurement.access import validate_doc_company_access
+
 
 def _get_custom_value(doc, fieldname: str):
     return doc.get(fieldname) if hasattr(doc, "get") else getattr(doc, fieldname, None)
 
 
 def validate_purchase_order(doc, method=None):
+    validate_doc_company_access(doc)
+
     workflow_state = _get_custom_value(doc, "workflow_state")
     if workflow_state in {"Approved", "Rejected"} and not _get_custom_value(doc, "paas_owner_decision_reason"):
         frappe.throw(_("Owner decision reason is required before approving or rejecting a Purchase Order."))
@@ -91,14 +95,21 @@ def validate_purchase_order_revision(doc, method=None):
 
 
 def validate_purchase_invoice(doc, method=None):
+    validate_doc_company_access(doc)
+
     handoff_status = _get_custom_value(doc, "paas_finance_handoff_status")
     match_status = _get_custom_value(doc, "paas_procurement_match_status")
 
     if handoff_status in {"Ready for Finance", "Sent to Finance"} and match_status != "Matched":
         frappe.throw(_("Purchase Invoice must be matched by Procurement before Finance handoff."))
 
+    if match_status == "Matched" and not _get_custom_value(doc, "paas_purchase_receipt"):
+        frappe.throw(_("Receive Item is required before marking Purchase Invoice as Matched."))
+
 
 def validate_delivery_note(doc, method=None):
+    validate_doc_company_access(doc)
+
     source_type = _get_custom_value(doc, "paas_source_document_type")
     if source_type == "No Source" and not _get_custom_value(doc, "paas_no_source_reason"):
         frappe.throw(_("No Source reason is required for Delivery Note."))
@@ -108,3 +119,33 @@ def validate_delivery_note(doc, method=None):
 
     if source_type == "Receive Item" and not _get_custom_value(doc, "paas_purchase_receipt"):
         frappe.throw(_("Receive Item is required when Delivery Note source is Receive Item."))
+
+    if source_type == "Receive Item":
+        _validate_delivery_note_receive_item_source(doc)
+
+
+def _validate_delivery_note_receive_item_source(doc):
+    purchase_receipt = _get_custom_value(doc, "paas_purchase_receipt")
+    if not purchase_receipt:
+        return
+
+    receipt_items = set(
+        frappe.db.get_all(
+            "Purchase Receipt Item",
+            filters={"parent": purchase_receipt},
+            pluck="item_code",
+        )
+    )
+
+
+def validate_company_scoped_doc(doc, method=None):
+    validate_doc_company_access(doc)
+    delivery_items = {row.get("item_code") for row in doc.get("items", []) if row.get("item_code")}
+    missing = sorted(delivery_items - receipt_items)
+    if missing:
+        frappe.throw(
+            _("Delivery Item contains items not found in Receive Item {0}: {1}").format(
+                purchase_receipt,
+                ", ".join(missing),
+            )
+        )

@@ -2,9 +2,14 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from paas_client.procurement.access import validate_doc_company_access
+
 
 class PAASInvoiceHandoff(Document):
     def validate(self):
+        self.company = frappe.db.get_value("Purchase Invoice", self.purchase_invoice, "company")
+        validate_doc_company_access(self)
+
         match_status = frappe.db.get_value(
             "Purchase Invoice",
             self.purchase_invoice,
@@ -15,4 +20,3 @@ class PAASInvoiceHandoff(Document):
 
         if self.status == "Rejected by Finance" and not self.rejection_reason:
             frappe.throw(_("Rejection reason is required when Finance rejects a handoff."))
-

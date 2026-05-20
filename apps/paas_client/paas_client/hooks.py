@@ -14,9 +14,15 @@ doctype_js = {
 }
 
 doc_events = {
+    "Material Request": {
+        "validate": "paas_client.procurement.validators.validate_company_scoped_doc",
+    },
     "Purchase Order": {
         "validate": "paas_client.procurement.validators.validate_purchase_order",
         "on_update_after_submit": "paas_client.procurement.validators.validate_purchase_order_revision",
+    },
+    "Purchase Receipt": {
+        "validate": "paas_client.procurement.validators.validate_company_scoped_doc",
     },
     "Purchase Invoice": {
         "validate": "paas_client.procurement.validators.validate_purchase_invoice",
@@ -24,6 +30,21 @@ doc_events = {
     "Delivery Note": {
         "validate": "paas_client.procurement.validators.validate_delivery_note",
     },
+}
+
+permission_query_conditions = {
+    "PAAS Requirement List": "paas_client.procurement.permissions.requirement_list_query",
+    "PAAS Vessel": "paas_client.procurement.permissions.vessel_query",
+    "PAAS Vessel Equipment": "paas_client.procurement.permissions.vessel_equipment_query",
+    "PAAS Hour Meter Batch": "paas_client.procurement.permissions.hour_meter_batch_query",
+    "PAAS Price Comparison": "paas_client.procurement.permissions.price_comparison_query",
+    "PAAS Contract Price": "paas_client.procurement.permissions.contract_price_query",
+    "PAAS Invoice Handoff": "paas_client.procurement.permissions.invoice_handoff_query",
+    "Material Request": "paas_client.procurement.permissions.material_request_query",
+    "Purchase Order": "paas_client.procurement.permissions.purchase_order_query",
+    "Purchase Receipt": "paas_client.procurement.permissions.purchase_receipt_query",
+    "Purchase Invoice": "paas_client.procurement.permissions.purchase_invoice_query",
+    "Delivery Note": "paas_client.procurement.permissions.delivery_note_query",
 }
 
 fixtures = ["Custom Field"]

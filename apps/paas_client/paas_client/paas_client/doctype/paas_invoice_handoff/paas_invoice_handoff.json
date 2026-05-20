@@ -9,6 +9,7 @@
   "sort_field": "modified",
   "sort_order": "DESC",
   "fields": [
+    {"fieldname": "company", "label": "Company", "fieldtype": "Link", "options": "Company", "read_only": 1},
     {"fieldname": "purchase_invoice", "label": "Purchase Invoice", "fieldtype": "Link", "options": "Purchase Invoice", "reqd": 1},
     {"fieldname": "status", "label": "Status", "fieldtype": "Select", "options": "Draft\nReady for Finance\nSent to Finance\nFinance Received\nRejected by Finance\nCancelled", "default": "Draft", "reqd": 1},
     {"fieldname": "sent_by", "label": "Sent By", "fieldtype": "Link", "options": "User"},

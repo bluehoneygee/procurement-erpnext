@@ -1,0 +1,28 @@
+{
+  "doctype": "DocType",
+  "name": "PAAS Contract Price",
+  "module": "PAAS Client",
+  "custom": 0,
+  "is_submittable": 1,
+  "autoname": "format:CP-{YYYY}-{#####}",
+  "title_field": "supplier",
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "fields": [
+    {"fieldname": "company", "label": "Company", "fieldtype": "Link", "options": "Company", "reqd": 1},
+    {"fieldname": "supplier", "label": "Supplier", "fieldtype": "Link", "options": "Supplier", "reqd": 1},
+    {"fieldname": "item_code", "label": "Item", "fieldtype": "Link", "options": "Item", "reqd": 1},
+    {"fieldname": "currency", "label": "Currency", "fieldtype": "Link", "options": "Currency", "reqd": 1},
+    {"fieldname": "unit_price", "label": "Unit Price", "fieldtype": "Currency", "reqd": 1},
+    {"fieldname": "effective_from", "label": "Effective From", "fieldtype": "Date", "reqd": 1},
+    {"fieldname": "effective_to", "label": "Effective To", "fieldtype": "Date"},
+    {"fieldname": "contract_reference", "label": "Contract Reference", "fieldtype": "Data"},
+    {"fieldname": "is_active", "label": "Is Active", "fieldtype": "Check", "default": 1},
+    {"fieldname": "notes", "label": "Notes", "fieldtype": "Small Text"}
+  ],
+  "permissions": [
+    {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1, "submit": 1, "cancel": 1},
+    {"role": "Purchase Manager", "read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1},
+    {"role": "Purchase User", "read": 1}
+  ]
+}

@@ -15,6 +15,7 @@ services:
       DB_PORT: "3306"
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-admin}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-admin}
+      PYTHONPATH: /home/frappe/frappe-bench/apps/paas_client
 
   configurator:
     image: frappe/erpnext:${ERPNEXT_VERSION:-v15.107.0}
@@ -41,6 +42,7 @@ services:
       REDIS_CACHE: redis-cache:6379
       REDIS_QUEUE: redis-queue:6379
       SOCKETIO_PORT: "9000"
+      PYTHONPATH: /home/frappe/frappe-bench/apps/paas_client
     volumes:
       - ./apps/paas_client:/home/frappe/frappe-bench/apps/paas_client
       - sites:/home/frappe/frappe-bench/sites
@@ -122,6 +124,7 @@ services:
       UPSTREAM_REAL_IP_RECURSIVE: "off"
       PROXY_READ_TIMEOUT: 120
       CLIENT_MAX_BODY_SIZE: 50m
+      PYTHONPATH: /home/frappe/frappe-bench/apps/paas_client
     volumes:
       - ./apps/paas_client:/home/frappe/frappe-bench/apps/paas_client
       - sites:/home/frappe/frappe-bench/sites
@@ -146,6 +149,7 @@ services:
     environment:
       FRAPPE_REDIS_CACHE: redis://redis-cache:6379
       FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
+      PYTHONPATH: /home/frappe/frappe-bench/apps/paas_client
 
   queue-short:
     image: frappe/erpnext:${ERPNEXT_VERSION:-v15.107.0}
@@ -164,6 +168,7 @@ services:
     environment:
       FRAPPE_REDIS_CACHE: redis://redis-cache:6379
       FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
+      PYTHONPATH: /home/frappe/frappe-bench/apps/paas_client
 
   redis-queue:
     image: redis:6.2-alpine
@@ -187,6 +192,8 @@ services:
     command:
       - bench
       - schedule
+    environment:
+      PYTHONPATH: /home/frappe/frappe-bench/apps/paas_client
     volumes:
       - ./apps/paas_client:/home/frappe/frappe-bench/apps/paas_client
       - sites:/home/frappe/frappe-bench/sites
@@ -203,6 +210,7 @@ services:
     environment:
       FRAPPE_REDIS_CACHE: redis://redis-cache:6379
       FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
+      PYTHONPATH: /home/frappe/frappe-bench/apps/paas_client
     volumes:
       - ./apps/paas_client:/home/frappe/frappe-bench/apps/paas_client
       - sites:/home/frappe/frappe-bench/sites

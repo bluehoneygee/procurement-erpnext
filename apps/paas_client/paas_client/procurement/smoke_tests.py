@@ -1,6 +1,8 @@
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
+from paas_client.procurement.access import set_user_company_permission
+
 
 def _delete_if_exists(doctype: str, name: str) -> None:
     if frappe.db.exists(doctype, name):
@@ -20,6 +22,20 @@ def _ensure_company() -> str:
             }
         )
         doc.insert(ignore_permissions=True)
+    return company
+
+
+def _ensure_company_named(company: str, abbr: str) -> str:
+    if not frappe.db.exists("Company", company):
+        frappe.get_doc(
+            {
+                "doctype": "Company",
+                "company_name": company,
+                "abbr": abbr,
+                "default_currency": "IDR",
+                "country": "Indonesia",
+            }
+        ).insert(ignore_permissions=True)
     return company
 
 
@@ -66,8 +82,19 @@ def _ensure_supplier() -> str:
                 "doctype": "Supplier",
                 "supplier_name": supplier,
                 "supplier_type": "Company",
+                "paas_vendor_approval_status": "Approved",
+                "paas_vendor_approval_reason": "Approved for PAAS smoke test.",
             }
         ).insert(ignore_permissions=True)
+    else:
+        frappe.db.set_value(
+            "Supplier",
+            supplier,
+            {
+                "paas_vendor_approval_status": "Approved",
+                "paas_vendor_approval_reason": "Approved for PAAS smoke test.",
+            },
+        )
     return supplier
 
 
@@ -257,6 +284,94 @@ def run_negative_checks():
         frappe.throw(f"Missing expected validation errors: {sorted(missing)}")
 
     return errors
+
+
+def run_multi_company_checks():
+    company_a = _ensure_company_named("PT PAS Access A", "PASA")
+    company_b = _ensure_company_named("PT PAS Access B", "PASB")
+    department = _ensure_department(company_a)
+    uom = _ensure_uom()
+    item = _ensure_item(uom)
+    user = "paas.access.test@example.com"
+    original_user = frappe.session.user
+
+    if not frappe.db.exists("User", user):
+        doc = frappe.get_doc(
+            {
+                "doctype": "User",
+                "email": user,
+                "first_name": "PAAS Access",
+                "last_name": "Test",
+                "send_welcome_email": 0,
+                "roles": [
+                    {"role": "Purchase User"},
+                    {"role": "Stock User"},
+                ],
+            }
+        )
+        doc.insert(ignore_permissions=True)
+
+    set_user_company_permission(user, company_a)
+
+    allowed_name = None
+    blocked_error = None
+    report_error = None
+    try:
+        frappe.set_user(user)
+        allowed = frappe.get_doc(
+            {
+                "doctype": "PAAS Requirement List",
+                "title": "Allowed Company Request",
+                "company": company_a,
+                "department": department,
+                "rl_date": "2026-05-14",
+                "rl_type": "Engine",
+                "purpose": "Maintenance",
+                "items": [{"item_code": item, "qty": 1, "uom": uom, "side": "Both", "is_engine_part": 1}],
+            }
+        )
+        allowed.insert(ignore_permissions=True)
+        allowed_name = allowed.name
+
+        try:
+            blocked = frappe.get_doc(
+                {
+                    "doctype": "PAAS Requirement List",
+                    "title": "Blocked Company Request",
+                    "company": company_b,
+                    "department": department,
+                    "rl_date": "2026-05-14",
+                    "rl_type": "Engine",
+                    "purpose": "Maintenance",
+                    "items": [{"item_code": item, "qty": 1, "uom": uom, "side": "Both", "is_engine_part": 1}],
+                }
+            )
+            blocked.insert(ignore_permissions=True)
+        except Exception as exc:
+            blocked_error = str(exc)
+
+        try:
+            from paas_client.procurement.reports import rl_detailed
+
+            rl_detailed({"company": company_b})
+        except Exception as exc:
+            report_error = str(exc)
+    finally:
+        frappe.set_user(original_user)
+
+    if not blocked_error:
+        frappe.throw("Expected blocked company validation error.")
+    if not report_error:
+        frappe.throw("Expected blocked company report validation error.")
+
+    return {
+        "user": user,
+        "allowed_company": company_a,
+        "blocked_company": company_b,
+        "allowed_requirement_list": allowed_name,
+        "blocked_error": blocked_error,
+        "report_error": report_error,
+    }
 
 
 class TestPAASProcurementSmoke(FrappeTestCase):

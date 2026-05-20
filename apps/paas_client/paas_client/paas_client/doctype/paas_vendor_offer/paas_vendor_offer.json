@@ -7,6 +7,8 @@
   "fields": [
     {"fieldname": "item_code", "label": "Item", "fieldtype": "Link", "options": "Item", "reqd": 1, "in_list_view": 1},
     {"fieldname": "supplier", "label": "Supplier", "fieldtype": "Link", "options": "Supplier", "reqd": 1, "in_list_view": 1},
+    {"fieldname": "price_source", "label": "Price Source", "fieldtype": "Select", "options": "Contract Price\nManual Price", "default": "Manual Price", "reqd": 1, "in_list_view": 1},
+    {"fieldname": "contract_price", "label": "Contract Price", "fieldtype": "Link", "options": "PAAS Contract Price", "depends_on": "eval:doc.price_source=='Contract Price'"},
     {"fieldname": "currency", "label": "Currency", "fieldtype": "Link", "options": "Currency", "reqd": 1},
     {"fieldname": "qty", "label": "Quantity", "fieldtype": "Float", "reqd": 1},
     {"fieldname": "unit_price", "label": "Unit Price", "fieldtype": "Currency", "reqd": 1, "in_list_view": 1},
@@ -18,4 +20,3 @@
     {"fieldname": "selection_reason", "label": "Selection Reason", "fieldtype": "Small Text"}
   ]
 }
-

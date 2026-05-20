@@ -9,6 +9,7 @@
   "sort_field": "modified",
   "sort_order": "DESC",
   "fields": [
+    {"fieldname": "company", "label": "Company", "fieldtype": "Link", "options": "Company", "read_only": 1},
     {"fieldname": "vessel", "label": "Vessel", "fieldtype": "Link", "options": "PAAS Vessel", "reqd": 1},
     {"fieldname": "log_date", "label": "Log Date", "fieldtype": "Date", "reqd": 1},
     {"fieldname": "log_time", "label": "Log Time", "fieldtype": "Time", "reqd": 1},
